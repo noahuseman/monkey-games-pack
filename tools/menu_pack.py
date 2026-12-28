@@ -9,7 +9,7 @@ with zipfile.ZipFile(archive) as z:
     files = {n:z.read(n) for n in z.namelist() if not n.startswith("assets/guild/")}
 
 # Title origin (8,6), bitmap baseline y=13. Slots begin at x=8,y=18.
-providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222}}]
+providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222,**{chr(0xF000+bit):1<<bit for bit in range(9)}}}]
 themes = [
     ("174143","57e5bc","ffd275"), ("482536","ff8463","ffcf73"),
     ("163858","62dafe","baffda"), ("372659","c39bff","ffcf64"),
