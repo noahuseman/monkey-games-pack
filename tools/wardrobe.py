@@ -20,7 +20,22 @@ def build(files):
         d=ImageDraw.Draw(im)
         for i,color in enumerate(c):
             d.rectangle((3*i,0,3*i+2,15),fill=color)
-        png('item/'+theme,im)
+        # A glint that runs down every face of the chest and hat, then rests.
+        frames=16
+        strip=Image.new('RGB',(16,16*frames))
+        for f in range(frames):
+            frame=im.copy()
+            for y in range(16):
+                gap=abs(y-(f*2-4))
+                if f<12 and gap<=1:
+                    for x in range(16):
+                        r,g,b=frame.getpixel((x,y))
+                        k=.6 if gap==0 else .3
+                        frame.putpixel((x,y),(int(r+(255-r)*k),int(g+(255-g)*k),int(b+(255-b)*k)))
+            strip.paste(frame,(0,16*f))
+        png('item/'+theme,strip)
+        files['assets/guild/textures/item/'+theme+'.png.mcmeta']=json.dumps({'animation':{
+            'frametime':2,'frames':[dict(index=f,time=30 if f==15 else 2) for f in range(frames)]}}).encode()
         parts=[]
         def box(x,y,z,w,h,l,k):
             faces={}
@@ -50,6 +65,23 @@ def build(files):
         for y,line in enumerate(badge):
             for x,v in enumerate(line):
                 if v=='1':box(5.5+x,9.5-y,.6,1,1,.5,4 if y==2 else 3)
+        # Base and lid again, apart, so the lid can swing. The lid is built
+        # around its hinge at the top back edge.
+        whole=list(parts)
+        base,lid=[],[]
+        for part in whole:
+            low,high=part['from'],part['to']
+            if low[2]<1.2 or high[1]<=9: base.append(part)
+            elif low[1]>=9: lid.append(part)
+            else:
+                base.append(dict(part,to=[high[0],9,high[2]]))
+                lid.append(dict(part,**{'from':[low[0],9,low[2]]}))
+        lid=[dict(part,**{'from':[part['from'][0],part['from'][1]-1,part['from'][2]-6],
+                          'to':[part['to'][0],part['to'][1]-1,part['to'][2]-6]}) for part in lid]
+        for suffix,piece in (('_base',base),('_lid',lid)):
+            parts[:]=piece
+            export('crate/'+theme+suffix,.78,0)
+        parts[:]=whole
         export('crate/'+theme,.78,0)
         if index==0: # Firedrake horns and brow
             box(.7,12,.7,14.6,2,14.6,0)

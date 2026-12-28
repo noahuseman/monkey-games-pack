@@ -9,13 +9,15 @@ with zipfile.ZipFile(archive) as z:
     files = {n:z.read(n) for n in z.namelist() if not n.startswith("assets/guild/")}
 
 # Title origin (8,6), bitmap baseline y=13. Slots begin at x=8,y=18.
-providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169}}]
+providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222}}]
 themes = [
     ("174143","57e5bc","ffd275"), ("482536","ff8463","ffcf73"),
     ("163858","62dafe","baffda"), ("372659","c39bff","ffcf64"),
     ("302f46","ffd264","78e1cd")]
 import random, wardrobe
 wardrobe.build(files)
+import doll
+doll.build(files)
 
 # A font glyph wider than 256px cannot be placed in the game's font atlas and
 # never draws, which is why the wordmark was missing.
@@ -24,6 +26,43 @@ logo=Image.open(io.BytesIO(files[LOGO])).convert("RGBA")
 if max(logo.size)>240:
     logo=logo.crop(logo.getbbox()); logo.thumbnail((240,96),Image.LANCZOS)
     out=io.BytesIO(); logo.save(out,"PNG"); files[LOGO]=out.getvalue()
+
+# Frames of the wordmark with a glint crossing it; the server steps through them.
+logo=Image.open(io.BytesIO(files[LOGO])).convert("RGBA")
+extra=[]
+for f in range(1,9):
+    frame=logo.copy(); px=frame.load()
+    centre=(logo.width+logo.height)*f/9
+    for y in range(logo.height):
+        for x in range(logo.width):
+            r,g,b,a=px[x,y]
+            gap=abs(x+y-centre)
+            if a and gap<18:
+                k=.75*(1-gap/18)
+                px[x,y]=(int(r+(255-r)*k),int(g+(255-g)*k),int(b+(255-b)*k),a)
+    out=io.BytesIO(); frame.save(out,"PNG")
+    files[f"assets/minecraft/textures/font/monkeygames_{f}.png"]=out.getvalue()
+    extra.append(chr(0xE000+f))
+for name in ("default","monkeygames"):
+    path=f"assets/minecraft/font/{name}.json"
+    font=json.loads(files[path])
+    font["providers"]=[p for p in font["providers"] if not p.get("file","").startswith("minecraft:font/monkeygames_")]
+    wordmark=next(p for p in font["providers"] if p.get("file")=="minecraft:font/monkeygames.png")
+    font["providers"]+=[dict(wordmark,file=f"minecraft:font/monkeygames_{f}.png",chars=[c]) for f,c in enumerate(extra,1)]
+    files[path]=json.dumps(font,separators=(",",":")).encode()
+
+# A spinning coin for the Guild Coin counters.
+strip=Image.new("RGBA",(16,16*8),(0,0,0,0))
+for f,w in enumerate([12,10,6,2,6,10,12,12]):
+    im=Image.new("RGBA",(16,16),(0,0,0,0)); d=ImageDraw.Draw(im)
+    left=8-w//2
+    d.ellipse((left,2,left+w-1,13),fill="#ffcb3d",outline="#8a5a00")
+    if w>4: d.ellipse((left+2,4,left+w-3,11),outline="#c98d0c")
+    if f in (0,7): d.line((5 if f==0 else 9,4,5 if f==0 else 9,6),fill="#fff6c2")
+    strip.paste(im,(0,16*f))
+out=io.BytesIO(); strip.save(out,"PNG")
+files["assets/guild/textures/item/coin.png"]=out.getvalue()
+files["assets/guild/textures/item/coin.png.mcmeta"]=json.dumps({"animation":{"frametime":2}}).encode()
 
 # Animated medals for the top three: a light sweeps across the metal.
 for metal,(edge,face,shine) in {"gold":("#8a5a00","#ffcb3d","#fff6c2"),
