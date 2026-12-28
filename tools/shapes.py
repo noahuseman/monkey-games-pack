@@ -292,12 +292,18 @@ def chest(rows):
 def build(files, providers):
     layout = []
 
-    def glyph(name, im, code, shaped):
+    def glyph(name, im, code, shaped, top=0):
+        # An all but invisible pixel in the last column, so every picture is as
+        # wide to the game as it is on disk and pieces can be placed after it.
+        im = im.convert("RGBA")
+        if im.getpixel((im.width - 1, 0))[3] == 0:
+            im.putpixel((im.width - 1, 0), (0, 0, 0, 1))
         out = io.BytesIO()
         im.save(out, "PNG")
-        path = f"font/{'shape' if shaped else 'chest'}_{name}.png"
+        # The game only takes lower case file names, and one bad one costs the whole font.
+        path = f"font/{'shape' if shaped else 'chest'}_{name.lower()}.png"
         files["assets/guild/textures/" + path] = out.getvalue()
-        providers.append(dict(type="bitmap", file="guild:" + path, ascent=13, height=im.height, chars=[chr(code)]))
+        providers.append(dict(type="bitmap", file="guild:" + path, ascent=13 - top, height=im.height, chars=[chr(code)]))
 
     for rows in range(1, 7):
         glyph(str(rows), chest(rows), 0xF200 + rows, False)
@@ -312,6 +318,30 @@ def build(files, providers):
         glyph(f"trail{offset}", trail(offset), code, True)
         layout.append(f"SeasonPass{offset} {code:x}")
         code += 1
+    import rooms
+    # Plates first: one glyph for each chest row they can sit on.
+    plates = {}
+    base = 0xF600
+    for name, draw in rooms.PLATES.items():
+        im = draw()
+        plates[name] = (base, im.width)
+        for row in range(6):
+            # Three pixels above the icon, which starts 18 down and every 18 after.
+            glyph(f"plate_{name}_{row}", im, base + row, True, 15 + 18 * row)
+        base += 8
+    for name, draw in rooms.SCREENS:
+        im, slots, under = draw()
+        glyph(name, im, code, True)
+        entries = []
+        for menu, drawn in slots.items():
+            entry = f"{menu}:{drawn}"
+            if menu in under:
+                start, width = plates[under[menu]]
+                entry += f":{start:x}:{width}"
+            entries.append(entry)
+        layout.append(f"{name} {code:x} " + " ".join(entries))
+        code += 1
+    layout.append(f"Crack {plates['crack'][0]:x} 0:0:{plates['crack'][0]:x}:{plates['crack'][1]}")
     blank = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     out = io.BytesIO()
     blank.save(out, "PNG")

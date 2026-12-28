@@ -9,7 +9,7 @@ with zipfile.ZipFile(archive) as z:
     files = {n:z.read(n) for n in z.namelist() if not n.startswith("assets/guild/")}
 
 # Title origin (8,6), bitmap baseline y=13. Slots begin at x=8,y=18.
-providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222,**{chr(0xF000+bit):1<<bit for bit in range(9)}}}]
+providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222,**{chr(0xF000+bit):1<<bit for bit in range(9)},**{chr(0xF010+bit):-(1<<bit) for bit in range(9)}}}]
 themes = [
     ("174143","57e5bc","ffd275"), ("482536","ff8463","ffcf73"),
     ("163858","62dafe","baffda"), ("372659","c39bff","ffcf64"),
@@ -181,6 +181,15 @@ for f in sorted(static.rglob("*")):
 # light glyph for players who chose it: panels 0xEA00, banners 0xED00.
 import light
 light.build(files)
+# Newer games want the range spelled out this way as well.
+meta=json.loads(files["pack.mcmeta"].decode("utf-8-sig"))
+meta["pack"].update(min_format=15,max_format=99,supported_formats=[15,99])
+files["pack.mcmeta"]=json.dumps(meta,indent=2).encode()
+# A single name the game cannot read throws away the whole font or model that
+# uses it, without a word to the server, so stop here instead.
+import re
+bad=sorted(n for n in files if n.startswith("assets/") and not re.fullmatch(r"[a-z0-9/._-]+",n))
+assert not bad, f"names the game will refuse: {bad[:8]}"
 temp=archive.with_suffix(".new")
 with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items():
