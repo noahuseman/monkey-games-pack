@@ -16,6 +16,33 @@ themes = [
     ("302f46","ffd264","78e1cd")]
 import random, wardrobe
 wardrobe.build(files)
+
+# A font glyph wider than 256px cannot be placed in the game's font atlas and
+# never draws, which is why the wordmark was missing.
+LOGO="assets/minecraft/textures/font/monkeygames.png"
+logo=Image.open(io.BytesIO(files[LOGO])).convert("RGBA")
+if max(logo.size)>240:
+    logo=logo.crop(logo.getbbox()); logo.thumbnail((240,96),Image.LANCZOS)
+    out=io.BytesIO(); logo.save(out,"PNG"); files[LOGO]=out.getvalue()
+
+# Animated medals for the top three: a light sweeps across the metal.
+for metal,(edge,face,shine) in {"gold":("#8a5a00","#ffcb3d","#fff6c2"),
+        "silver":("#5b6775","#d6e4f0","#ffffff"),"copper":("#6e3a1c","#e08a4e","#ffd9bd")}.items():
+    frames=12
+    strip=Image.new("RGBA",(16,16*frames),(0,0,0,0))
+    for f in range(frames):
+        im=Image.new("RGBA",(16,16),(0,0,0,0)); d=ImageDraw.Draw(im)
+        d.polygon([(3,0),(6,0),(9,6),(6,6)],fill="#d8453a"); d.polygon([(12,0),(9,0),(6,6),(9,6)],fill="#3a7bd8")
+        d.ellipse((2,4,13,15),fill=face,outline=edge); d.ellipse((4,6,11,13),outline=edge)
+        d.polygon([(8,7),(9,9),(7,9)],fill=shine); d.rectangle((6,9,9,10),fill=shine); d.point([(7,11),(8,11)],fill=shine)
+        for y in range(4,16):
+            x=f*3-8+(15-y)//2
+            for dx in (0,1):
+                if 0<=x+dx<16 and im.getpixel((x+dx,y))[3]: im.putpixel((x+dx,y),(255,255,255,255))
+        strip.paste(im,(0,16*f))
+    out=io.BytesIO(); strip.save(out,"PNG")
+    files[f"assets/guild/textures/item/medal_{metal}.png"]=out.getvalue()
+    files[f"assets/guild/textures/item/medal_{metal}.png.mcmeta"]=json.dumps({"animation":{"frametime":2}}).encode()
 for idx,screen in enumerate((root/"screens.txt").read_text().splitlines()):
     rng=random.Random(screen)
     colors=themes[2 if any(t in screen for t in ["Fish","Sell","Cooler","Shop","Quest","Upgrade","Price"]) else

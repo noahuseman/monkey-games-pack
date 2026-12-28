@@ -61,3 +61,4 @@ BoardMenu
 EditorHubMenu
 KitSelectMenu
 CosmeticsMenu
+ProfileMenu
