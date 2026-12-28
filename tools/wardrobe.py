@@ -1,5 +1,6 @@
 """Original Guild wardrobe geometry, chest props, and equipment overlays."""
 import io,json
+import crates
 from PIL import Image, ImageDraw
 
 THEMES=['ember','glacier','grove','eclipse']
@@ -9,6 +10,7 @@ COLORS=[['#49182a','#98242a','#fa5728','#ffb938','#fff6a4'],
         ['#221642','#542473','#934bd1','#f084ff','#fff8d4']]
 
 def build(files):
+    crates.build(files)
     def write(path,obj):
         files['assets/guild/'+path+'.json']=json.dumps(obj,separators=(',',':')).encode()
     def png(path,im):
@@ -49,40 +51,8 @@ def build(files):
                 elements=parts,display=dict(gui=dict(rotation=[23,145,0],translation=[0,lift,0],scale=[scale]*3))))
             write('items/'+name,dict(model=dict(type='minecraft:model',model='guild:'+model)))
             parts.clear()
-        # Chest body, banded lid, corner studs, feet and a raised rune.
-        box(1,2,2,14,7,12,1)
-        box(1,9,2,14,3,12,2)
-        box(2,12,3,12,1,10,1)
-        box(.8,8,1.8,14.4,1,12.4,0)
-        for x in [1,13]:
-            box(x,1,1.6,2,12,12.8,0)
-            box(x,12.8,2.5,2,.5,11,3)
-            for y in [3,10]:box(x+.5,y,1.25,1,1,.4,4)
-        for y in [2,11.5]:box(3,y,1.6,10,.5,12.8,3)
-        box(5,5,1,6,6,1,0)
         badge=[['00100','01101','11111','10111','01110'],['10101','01110','11111','01110','10101'],
                ['00111','01111','11110','11100','10000'],['01110','11000','11000','11001','01110']][index]
-        for y,line in enumerate(badge):
-            for x,v in enumerate(line):
-                if v=='1':box(5.5+x,9.5-y,.6,1,1,.5,4 if y==2 else 3)
-        # Base and lid again, apart, so the lid can swing. The lid is built
-        # around its hinge at the top back edge.
-        whole=list(parts)
-        base,lid=[],[]
-        for part in whole:
-            low,high=part['from'],part['to']
-            if low[2]<1.2 or high[1]<=9: base.append(part)
-            elif low[1]>=9: lid.append(part)
-            else:
-                base.append(dict(part,to=[high[0],9,high[2]]))
-                lid.append(dict(part,**{'from':[low[0],9,low[2]]}))
-        lid=[dict(part,**{'from':[part['from'][0],part['from'][1]-1,part['from'][2]-6],
-                          'to':[part['to'][0],part['to'][1]-1,part['to'][2]-6]}) for part in lid]
-        for suffix,piece in (('_base',base),('_lid',lid)):
-            parts[:]=piece
-            export('crate/'+theme+suffix,.78,0)
-        parts[:]=whole
-        export('crate/'+theme,.78,0)
         if index==0: # Firedrake horns and brow
             box(.7,12,.7,14.6,2,14.6,0)
             box(.6,12,.5,14.8,.6,15,2)
