@@ -59,4 +59,9 @@ CosmeticsMaterials f249
 CosmeticsKills f24a
 CosmeticsIcons f24b
 CosmeticsTrails f24c
+CosmeticsHats f24d
+CosmeticsWins f24e
+CosmeticsEntrances f24f
+CosmeticsPets f250
+CosmeticsWings f251
 Crack f630 0:0:f630:18

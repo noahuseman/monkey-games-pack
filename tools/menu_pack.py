@@ -23,6 +23,9 @@ import random, wardrobe
 wardrobe.build(files)
 import hats
 hats.build(files)
+import emblems, companions
+emblems.build(files)
+companions.build(files)
 import doll
 doll.build(files)
 

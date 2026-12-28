@@ -6,6 +6,7 @@ icons under static/.
 """
 from pathlib import Path
 from PIL import Image
+import armor
 
 OUT = Path(__file__).resolve().parent / "static/assets/guild/textures/item/trim"
 
@@ -69,13 +70,27 @@ def rgba(colour):
     return tuple(bytes.fromhex(colour)) + (255,)
 
 
+def blend(a, b, t):
+    return "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (0, 2, 4))
+
+
+# The later sets take their stone and rune from the armour they unlock.
+GLOWS = {}
+for entry in armor.SETS[len(RUNES):]:
+    dark, base, light, glow = entry["tones"]
+    STONE[entry["name"]] = [dark, blend(dark, base, .34), blend(dark, base, .67), base,
+                            blend(base, light, .3), blend(base, light, .6)]
+    GLOWS[entry["name"]] = [glow, glow, light]
+    RUNES[entry["name"]] = ["......"] + [row.replace("+", "#") for row in entry["emblem"]] + ["......"]
+
+
 def draw(name):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, row in enumerate(SLAB):
         for x, c in enumerate(row):
             if c != ".":
                 im.putpixel((x, y), rgba(STONE[name]["ABCDEF".index(c)]))
-    colours = DEEP if name == "icebound" else RUNE
+    colours = GLOWS.get(name) or (DEEP if name == "icebound" else RUNE)
     for r, row in enumerate(RUNES[name]):
         for c, mark in enumerate(row):
             if mark == "#":

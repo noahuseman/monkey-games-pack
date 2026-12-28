@@ -1,4 +1,4 @@
-"""The crate hats: twenty four chunky 3D pieces, six to a crate.
+"""The crate hats: thirty six chunky 3D pieces, nine to a crate.
 
 Coordinates are head pixels. The head is the cube from 4 to 12 on every axis,
 its face looks towards -z, and a model unit worn on the head is exactly one
@@ -546,6 +546,236 @@ def jester(h):
     h.box(6.8, 19.5, 12, 9.2, 22, 14.5, bell)
 
 
+# ---------------------------------------------------------------- the second wave
+# Three more to a crate: rare, epic, legendary.
+
+@hat("lantern")
+def lantern(h):
+    rind, rib, glow, stem = skin("e8821c"), skin("c4640e"), flat("ffe86a"), bark("5a6a22")
+    h.box(3, 7, 3, 13, 17, 13, rind)
+    for x in (4, 11):                                        # the pumpkin's ribs
+        h.box(x, 7, 2, x + 1, 17, 14, rib)
+    h.both(2, 8, 5, 3, 16, 11, rib)
+    h.both(4, 13, 1, 7, 14, 2, glow)                         # carved eyes
+    h.both(5, 14, 1, 6, 15, 2, glow)
+    h.box(7, 11, 1, 9, 12, 2, glow)                          # nose
+    h.box(4, 9, 1, 12, 10, 2, glow)                          # grin
+    h.both(4, 10, 1, 5, 11, 2, glow)
+    h.both(6, 8, 1, 7, 9, 2, glow)
+    h.box(7, 17, 7, 9, 19, 9, stem)
+    h.box(8, 19, 8, 11, 20, 9, stem)
+    h.box(9, 17, 5, 13, 18, 7, leaves("5f8a2c"))
+
+
+@hat("kabuto")
+def kabuto(h):
+    iron, lace, gold = metal("3c3038"), bands("b8242c", "7a141c", 1), metal("f0b830")
+    h.box(3, 11, 3, 13, 15, 13, iron)
+    h.box(4, 15, 4, 12, 16, 12, iron)
+    h.box(7, 16, 7, 9, 17, 9, gold)
+    for x in (5, 8, 10):                                     # riveted ridges
+        h.box(x, 11, 2, x + 1, 16, 3, metal("584850"))
+    for i, (y, out) in enumerate(((10, 0), (8, 1), (6, 2))):  # the laced neck guard
+        h.box(3 - out, y, 13 + out - 1, 13 + out, y + 2, 14 + out, lace)
+        h.both(2 - out, y, 6, 3 - out + 1, y + 2, 13, lace)
+    h.both(0, 11, 3, 3, 14, 4, iron)                         # turned-back ears
+    h.both(1, 12, 2, 2, 13, 3, gold)
+    h.box(7, 12, 1, 9, 14, 2, gold)                          # the crest
+    for i in range(5):
+        h.both(6 - i, 14 + i, 2, 7 - i, 16 + i, 3, gold)
+
+
+@hat("volcano")
+def volcano(h):
+    rock, deep, lava, smoke = stone("5a4440"), stone("3a2a28"), fade("ffe27a", "f05a14"), stone("9a9298")
+    h.box(1, 11, 1, 15, 13, 15, deep)
+    h.box(3, 13, 3, 13, 16, 13, rock)
+    h.box(4, 16, 4, 12, 19, 12, rock)
+    h.box(5, 19, 5, 11, 21, 6, deep)                         # crater rim
+    h.box(5, 19, 10, 11, 21, 11, deep)
+    h.both(5, 19, 6, 6, 21, 10, deep)
+    h.box(6, 19, 6, 10, 20, 10, lava)
+    h.box(7, 13, 2, 9, 20, 3, lava)                          # flows down the slopes
+    h.box(8, 13, 1, 10, 15, 2, lava)
+    h.box(3, 13, 2, 4, 15, 3, lava)
+    h.box(13, 14, 8, 14, 19, 9, lava)
+    h.box(2, 12, 7, 3, 17, 8, lava)
+    h.box(6, 21, 7, 9, 23, 10, smoke)
+    h.box(8, 23, 8, 12, 26, 12, smoke)
+    h.box(5, 24, 6, 8, 26, 9, smoke)
+    h.box(10, 26, 7, 13, 28, 10, smoke)
+
+
+@hat("walrus")
+def walrus(h):
+    hide, muzzle, tusk, black = fur("8a6a58"), skin("b0907a"), skin("f6eed8"), flat("15100e")
+    h.shell(hide, 7, 15, 11)
+    h.box(3, 10, 1, 13, 13, 3, muzzle)
+    h.both(4, 13, 2, 6, 15, 3, black)
+    h.both(4, 14, 1, 5, 15, 2, flat("ffffff"))
+    h.box(7, 12, 0, 9, 13, 1, black)                         # nose
+    for x, y in ((4, 11), (6, 10), (5, 12)):
+        h.both(x, y, 0, x + 1, y + 1, 1, flat("3a2a20"))     # whisker pits
+    h.both(4, 4, 0, 6, 10, 2, tusk)
+    h.both(4, 2, 0, 5, 4, 1, tusk)
+    h.box(3, 15, 6, 13, 16, 11, hide)
+
+
+@hat("viking")
+def viking(h):
+    iron, band, horn, ice = metal("9fb4c8"), metal("5a6e88"), bands("e8dcc0", "c4b48c", 1), fade("f4fdff", "4aa8e0")
+    h.box(3, 11, 3, 13, 15, 13, iron)
+    h.box(4, 15, 4, 12, 17, 12, iron)
+    h.box(3, 11, 2, 13, 13, 3, band)
+    h.box(7, 13, 2, 9, 18, 14, band)                         # ridge over the crown
+    h.box(7, 8, 2, 9, 11, 3, band)                           # nose guard
+    for x in (4, 11):
+        h.box(x, 11, 1, x + 1, 13, 2, metal("e8c452"))
+    h.both(1, 12, 6, 3, 15, 10, horn)
+    h.both(-1, 13, 7, 1, 17, 10, horn)
+    h.both(-2, 17, 7, 0, 21, 9, horn)
+    h.both(-1, 21, 7, 0, 23, 8, ice)
+    for x, z, d in ((3, 4, 3), (3, 8, 4), (4, 12, 3)):       # icicles from the rim
+        h.both(x - 1, 11 - d, z, x, 11, z + 1, ice)
+
+
+@hat("igloo")
+def igloo(h):
+    snow, seam, dark = stone("eaf4fc"), stone("a9c8e2"), flat("1c3450")
+    h.box(1, 11, 1, 15, 14, 15, snow)
+    h.box(2, 14, 2, 14, 17, 14, snow)
+    h.box(4, 17, 4, 12, 19, 12, snow)
+    h.box(6, 19, 6, 10, 20, 10, snow)
+    for y, a, b in ((13, 1, 15), (16, 2, 14), (18, 4, 12)):  # block courses
+        h.box(a, y, a, b, y + 1, a + 1, seam)
+        h.box(a, y, b - 1, b, y + 1, b, seam)
+        h.both(a, y, a + 1, a + 1, y + 1, b - 1, seam)
+    h.box(5, 11, -2, 11, 16, 1, snow)                        # the porch
+    h.box(6, 16, -2, 10, 17, 1, snow)
+    h.box(6, 11, -3, 10, 14, -2, dark)
+    h.box(7, 14, -3, 9, 15, -2, dark)
+    h.box(12, 17, 8, 13, 23, 9, bark("6b4424"))              # a flag on top
+    h.box(13, 20, 8, 18, 23, 9, bands("e8485c", "f4f7fb", 1))
+
+
+@hat("toadstool")
+def toadstool(h):
+    cap, under, stem, dot = skin("cc2a2a"), bands("e8d8b8", "c8b490", 1, True), skin("e4d6b8"), skin("fbf6ea")
+    h.shell(stem, 6, 13, 11)
+    h.box(-1, 13, -1, 17, 15, 17, cap)
+    h.box(0, 15, 0, 16, 18, 16, cap)
+    h.box(2, 18, 2, 14, 20, 14, cap)
+    h.box(5, 20, 5, 11, 21, 11, cap)
+    h.box(0, 12, 0, 16, 13, 16, under)                       # gills
+    for x, y, z in ((2, 15, -1), (9, 17, -1), (13, 14, -2)):
+        h.box(x, y, z, x + 3, y + 2, z + 1, dot)
+    for x, z in ((4, 4), (10, 9), (7, 3)):
+        h.box(x, 20 if 2 <= z <= 4 else 21, z, x + 3, 22 if z > 4 else 21, z + 3, dot)
+    h.both(-2, 14, 4, -1, 16, 7, dot)
+    h.box(12, 17, 12, 15, 19, 15, dot)
+
+
+@hat("nest")
+def nest(h):
+    twig, straw, egg, bird, wing = bark("7a5230"), bark("b08a48"), skin("cfeef2"), skin("3a86d8"), skin("2a62a8")
+    h.box(1, 11, 1, 15, 13, 15, twig)
+    h.box(1, 13, 1, 15, 15, 3, straw)
+    h.box(1, 13, 13, 15, 15, 15, straw)
+    h.both(1, 13, 3, 3, 15, 13, straw)
+    for x, y, z, w in ((0, 14, 0, 6), (10, 13, 0, 6), (-1, 12, 9, 2), (14, 15, 5, 3)):
+        h.box(x, y, z, x + w, y + 1, z + 1, twig)
+    h.box(4, 13, 8, 6, 16, 10, egg)
+    h.box(10, 13, 9, 12, 16, 11, egg)
+    h.box(6, 13, 4, 10, 18, 9, bird)                         # the songbird
+    h.box(6, 17, 3, 10, 21, 7, bird)
+    h.box(7, 13, 3, 9, 16, 4, skin("f4a832"))                # breast
+    h.both(5, 14, 5, 6, 17, 9, wing)
+    h.both(6, 19, 2, 7, 20, 3, flat("14181c"))
+    h.box(7, 18, 1, 9, 19, 3, skin("ffc43a"))
+    h.box(7, 14, 9, 9, 15, 13, wing)
+    h.box(7, 21, 5, 9, 22, 6, wing)
+    h.box(2, 15, 2, 4, 16, 4, leaves("58a02c"))
+    h.box(12, 15, 11, 14, 17, 13, skin("f49ab0"))
+
+
+@hat("snail")
+def snail(h):
+    body, shell, whorl, rim = skin("cfd87a"), skin("b86a34"), skin("e8a860"), skin("7a3c20")
+    h.shell(body, 9, 13, 11)
+    h.box(4, 13, 0, 12, 15, 9, body)                         # the neck over the brow
+    h.both(4, 15, 0, 6, 21, 2, body)                         # eye stalks
+    h.both(3, 21, -1, 7, 24, 2, flat("fbfdf2"))
+    h.both(4, 22, -2, 6, 23, -1, flat("14181c"))
+    h.box(6, 13, -1, 10, 14, 0, flat("4a5a22"))              # smile
+    h.box(5, 13, 6, 11, 25, 17, shell)                       # the coiled shell
+    h.box(4, 15, 8, 12, 23, 15, whorl)
+    h.box(3, 17, 10, 13, 21, 13, rim)
+    h.box(2, 18, 11, 14, 20, 12, whorl)
+    h.box(5, 25, 8, 11, 26, 15, rim)
+    h.box(5, 15, 17, 11, 23, 18, rim)
+
+
+@hat("witch")
+def witch(h):
+    cloth, band, gold, web = skin("2c1a48"), skin("7a3aa8"), metal("f0c040"), skin("9a62d0")
+    h.box(-1, 11, -1, 17, 12, 17, cloth)
+    h.box(3, 12, 3, 13, 14, 13, band)
+    h.box(4, 14, 4, 12, 17, 12, cloth)
+    h.box(5, 17, 5, 11, 20, 11, cloth)
+    h.box(6, 20, 7, 10, 23, 11, cloth)
+    h.box(7, 23, 9, 9, 25, 14, cloth)
+    h.box(7, 21, 13, 9, 23, 16, cloth)                       # the bent tip
+    h.box(6, 12, 2, 10, 15, 3, gold)                         # buckle
+    h.box(7, 13, 1, 9, 14, 2, cloth)
+    h.box(10, 15, 3, 11, 18, 4, web)                         # a patch and its stitches
+    h.box(11, 16, 3, 12, 17, 4, web)
+    h.both(2, 5, 5, 3, 11, 7, skin("d8701c"))                # hair
+    h.both(2, 3, 8, 3, 11, 11, skin("c05a12"))
+    h.box(3, 4, 13, 13, 11, 14, skin("d8701c"))
+
+
+@hat("astronaut")
+def astronaut(h):
+    white, trim, glass, black = metal("e8edf4"), metal("8a96aa"), skin("5ad0f0"), flat("1a2230")
+    h.box(2, 15, 2, 14, 18, 14, white)                       # the helmet dome
+    h.box(3, 18, 3, 13, 19, 13, white)
+    h.both(2, 3, 2, 3, 15, 14, white)
+    h.box(3, 3, 13, 13, 15, 14, white)
+    h.box(3, 13, 2, 13, 15, 3, trim)                         # visor frame
+    h.box(3, 3, 2, 13, 5, 3, trim)
+    h.both(3, 5, 2, 4, 13, 3, trim)
+    h.box(5, 14, 1, 8, 15, 2, glass)                         # glint on the lifted visor
+    h.box(4, 15, 1, 12, 17, 2, metal("e8b83a"))
+    h.box(5, 16, 0, 7, 17, 1, flat("fff6c0"))
+    h.both(0, 7, 6, 2, 11, 10, trim)
+    h.both(-1, 8, 7, 0, 10, 9, black)
+    h.box(12, 19, 9, 13, 23, 10, trim)
+    h.box(11, 23, 8, 14, 25, 11, flat("ff4a5a"))
+    h.box(3, 2, 3, 13, 3, 13, trim)
+
+
+@hat("jackal")
+def jackal(h):
+    black, gold, lapis, eye = fur("24202c"), metal("f0b830"), metal("2a52b8"), flat("7af0ff")
+    h.shell(black, 8, 15, 12)
+    h.box(5, 10, -1, 11, 12, 3, black)                       # the long muzzle
+    h.box(6, 12, 0, 10, 13, 3, black)
+    h.box(7, 11, -2, 9, 12, -1, flat("0c0a10"))
+    h.box(5, 9, 0, 11, 10, 3, gold)
+    h.both(4, 13, 2, 6, 14, 3, eye)
+    h.both(3, 14, 2, 7, 15, 3, gold)
+    h.both(3, 15, 6, 6, 20, 9, black)                        # tall ears
+    h.both(3, 20, 7, 5, 24, 9, black)
+    h.both(4, 16, 5, 5, 21, 6, gold)
+    for i in range(6):                                       # the striped headcloth
+        mat = gold if i % 2 == 0 else lapis
+        h.both(1, 11 - i * 2, 4, 3, 13 - i * 2, 9, mat)
+        h.box(3, 11 - i * 2, 13, 13, 13 - i * 2, 14, mat)
+    h.box(3, 14, 1, 13, 15, 3, lapis)
+    h.box(7, 14, 0, 9, 17, 1, gold)
+    h.box(7, 15, -1, 9, 16, 0, flat("e8485c"))
+
+
 # ------------------------------------------------------------ building
 
 def size_of(face, a, b):
@@ -661,7 +891,7 @@ def corners(face, a, b):
             "down": ((x0, y0, z1), (x1, y0, z1), (x0, y0, z0))}[face]
 
 
-def render(slug, yaw=35, pitch=-22, size=300):
+def render(slug, yaw=35, pitch=-22, size=300, wearer=True):
     im, placed = texture(slug)
     px = im.load()
 
@@ -675,7 +905,7 @@ def render(slug, yaw=35, pitch=-22, size=300):
     face_art.both(5, 7.5, 3.9, 7, 8.5, 4, skin("2a2a3a"))
     quads = []
     light = {"up": 1.0, "north": .86, "south": .7, "east": .66, "west": .66, "down": .5}
-    sources = [(box, None) for box in face_art.boxes] + list(zip(layered(slug), placed))
+    sources = [(box, None) for box in face_art.boxes if wearer] + list(zip(layered(slug), placed))
     rng = random.Random(1)
     for (a, b, mat, rot), rects in sources:
         for face in FACES:
@@ -706,7 +936,7 @@ def render(slug, yaw=35, pitch=-22, size=300):
 
 if __name__ == "__main__":
     names = list(HATS)
-    sheet = Image.new("RGB", (6 * 300, 4 * 300), (0, 0, 0))
+    sheet = Image.new("RGB", (6 * 300, (len(names) + 5) // 6 * 300), (0, 0, 0))
     d = ImageDraw.Draw(sheet)
     for i, slug in enumerate(names):
         x, y = i % 6 * 300, i // 6 * 300

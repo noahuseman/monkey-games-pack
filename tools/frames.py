@@ -348,30 +348,91 @@ def vault():
     return im
 
 
-def treasure_map():
+GLYPHS = {
+    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 11110 10001 10001 10001 11110",
+    "C": "01110 10001 10000 10000 10000 10001 01110", "E": "11111 10000 11110 10000 10000 10000 11111",
+    "F": "11111 10000 11110 10000 10000 10000 10000", "G": "01110 10001 10000 10111 10001 10001 01110",
+    "H": "10001 10001 11111 10001 10001 10001 10001", "I": "11111 00100 00100 00100 00100 00100 11111",
+    "K": "10001 10010 11100 11000 11100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 11001 10101 10011 10011 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+    "R": "11110 10001 10001 11110 10100 10010 10001", "S": "01111 10000 10000 01110 00001 00001 11110",
+    "T": "11111 00100 00100 00100 00100 00100 00100", "W": "10001 10001 10001 10101 10101 11011 10001",
+    "X": "10001 10001 01010 00100 01010 10001 10001",
+}
+
+
+def words(d, x, y, text, colour="#fff6e0"):
+    """Small capitals, five pixels wide, with a drop shadow."""
+    for letter in text:
+        for r, row in enumerate(GLYPHS.get(letter, "").split()):
+            for c, mark in enumerate(row):
+                if mark == "1":
+                    d.point((x + c + 1, y + r + 1), fill="#1c140c")
+                    d.point((x + c, y + r), fill=colour)
+        x += 6 if letter != " " else 3
+
+
+# The cosmetics home, a plaque per category: two to a row, four slots wide.
+PLAQUES = [("HATS", "#8c3a34"), ("TRIMS", "#4a5a78"), ("BANNERS", "#2f6a4a"), ("TAB ICONS", "#7a5a8c"),
+           ("KILL FX", "#8a2c2c"), ("WIN FX", "#a8782c"), ("ENTRANCE", "#3a4a9a"), ("TRAILS", "#3f7a7a"),
+           ("PETS", "#7a5230"), ("WINGS", "#5a3a8a")]
+
+
+def home():
     im, _ = canvas()
-    edge = [(6, 4), (169, 4), (173, 22), (168, 40), (172, 62), (166, 89), (120, 85), (64, 89),
-            (8, 86), (3, 62), (8, 42), (2, 20)]
+    piece(im, chamfer((0, 2, 175, 126), 8), "#5a3c22", "planks")
+    title(im, "#2a1a0e")
+    purse(im)
+    for i, (name, colour) in enumerate(PLAQUES):
+        row, col = 1 + i // 2, (i % 2) * 5
+        x, y = at(row * 9 + col)
+        piece(im, rect((x - 3, y - 1, x + 71, y + 16)), colour, "flat")
+        d = ImageDraw.Draw(im)
+        box(d, row * 9 + col, "#d8c9a8")
+        words(d, x + 19, y + 5, name)
+    return im
+
+
+def shelf(wood, inner, trim):
+    """A category's page: four shelves of nine in a cabinet of its own colour."""
+    im, _ = canvas()
+    piece(im, chamfer((0, 2, 175, 106), 6), wood, "planks")
+    piece(im, rect((3, 33, 172, 102)), inner, "wool")
+    title(im)
+    purse(im)
+    for x in (14, 40, 130, 156):
+        piece(im, oval((x, 19, x + 7, 26)), trim, "flat")
+    boxes(im, range(9, 45))
+    back(im)
+    return im
+
+
+def treasure_map():
+    """Everything in one crate: three rows of nine on a chart."""
+    im, _ = canvas()
+    edge = [(2, 4), (173, 4), (175, 22), (172, 40), (175, 62), (172, 92), (120, 89), (64, 93),
+            (3, 90), (0, 62), (3, 42), (0, 20)]
     piece(im, poly(*edge), "#d9c38e", "stone")
     title(im, "#4a3520")
-    d = ImageDraw.Draw(im)
-    spots = (10, 11, 12, 14, 15, 16, 25, 24, 23, 21, 20, 19)
-    for a, b in zip(spots, spots[1:]):
-        (x0, y0), (x1, y1) = mid(a), mid(b)
-        for k in range(1, 6):
-            x, y = x0 + (x1 - x0) * k // 6, y0 + (y1 - y0) * k // 6
-            d.rectangle((x - 1, y - 1, x, y), fill="#8a3a2a")
     purse(im)
-    boxes(im, spots, "#b79d68")
-    boxes(im, (27,), "#8a7246")
-    boxes(im, (31,), "#a8423a")
+    boxes(im, range(9, 36), "#b79d68")
+    piece(im, chamfer((2, 104, 26, 127), 5), "#8a6436", "planks")
+    piece(im, chamfer((66, 104, 109, 127), 5), "#a02c24", "wool")
+    boxes(im, (45,), "#d8c9a8")
+    boxes(im, (49,), "#d8a23a")
     return im
 
 
 FRAMES = [("Crates", vault), ("CrateRewards", treasure_map), ("KitLayoutPlain", lambda: backpack(False)), ("KitLayoutPockets", lambda: backpack(True)),
           ("KitLayoutCart", backpack_cart), ("KitContentsMenu", supply_crate), ("DrillLayoutMenu", graph_paper),
           ("SellMenu", market_scale), ("CoolerMenu", icebox), ("PurchaseMenu", receipt),
-          ("CosmeticsHome", mirror), ("CosmeticsShields", shield_wall), ("CosmeticsDesign", easel),
+          ("CosmeticsHome", home), ("CosmeticsShields", shield_wall), ("CosmeticsDesign", easel),
           ("CosmeticsColour", palette), ("CosmeticsPatterns", swatches), ("CosmeticsTrims", mannequin),
-          ("CosmeticsMaterials", jeweller), ("CosmeticsKills", spell_book), ("CosmeticsIcons", stickers),
-          ("CosmeticsTrails", footprints)]
+          ("CosmeticsMaterials", jeweller), ("CosmeticsKills", lambda: shelf("#5a2a2a", "#3a1a1a", "#e8453a")), ("CosmeticsIcons", stickers),
+          ("CosmeticsTrails", lambda: shelf("#2a5a5a", "#163838", "#6fe8c8")),
+          ("CosmeticsHats", lambda: shelf("#6b4420", "#8c3a34", "#ffd83d")),
+          ("CosmeticsWins", lambda: shelf("#8a6a2a", "#4a3814", "#fff2b0")),
+          ("CosmeticsEntrances", lambda: shelf("#2a3a6a", "#161f3e", "#7dd8ff")),
+          ("CosmeticsPets", lambda: shelf("#5a4030", "#4c6b34", "#ffa85a")),
+          ("CosmeticsWings", lambda: shelf("#3a2a5a", "#21143a", "#c8a0ff"))]
