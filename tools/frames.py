@@ -261,10 +261,12 @@ def mannequin():
     piece(im, rect((84, 110, 91, 139)), "#6b4420", "planks")
     title(im)
     purse(im)
-    boxes(im, inside(18))
-    piece(im, chamfer((60, 84, 115, 98), 4), "#6b4420", "planks")
-    boxes(im, (40,), "#b08a58")
+    piece(im, rect((22, 86, 153, 110)), "#b79d68", "wool")
     back(im)
+    # The game's own trims, then the eight from the crates, then "no trim".
+    boxes(im, inside(18))
+    boxes(im, inside(26)[18:], "#d8c9a8")
+    boxes(im, (43,), "#b08a58")
     return im
 
 
