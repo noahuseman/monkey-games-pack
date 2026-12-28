@@ -157,6 +157,8 @@ import slots
 slots.build(files,providers)
 import shapes
 shapes.build(files,providers)
+import backdrop
+backdrop.build(files)
 import banners
 banners.build(files,(root/"screens.txt").read_text().split())
 for lang in ("en_us en_gb en_au en_ca en_nz es_es es_mx fr_fr fr_ca de_de it_it pt_br pt_pt nl_nl "
