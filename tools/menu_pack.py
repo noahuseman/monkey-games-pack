@@ -88,11 +88,13 @@ for idx,screen in enumerate((root/"screens.txt").read_text().splitlines()):
                   4 if "Leaderboard" in screen or "Stats" in screen else
                   1 if any(t in screen for t in ["Kit","Duel","Queue","Draft"]) else
                   3 if "Party" in screen or "Wardrobe" in screen else 0]
-    editable=screen in {"SellMenu","CoolerMenu","KitLayoutMenu","DrillLayoutMenu","KitContentsMenu"}
+    editable=screen in {"SellMenu","CoolerMenu","KitLayoutMenu","KitLayoutPlain","DrillLayoutMenu","KitContentsMenu"}
+    # Only these keep the viewer's own inventory on show underneath.
+    keeps=screen in {"SellMenu","CoolerMenu","KitLayoutMenu","KitContentsMenu"}
 
     dark,light,gold = ["#"+v for v in colors]
     for rows in range(1,7):
-        h = rows*18+114
+        h = rows*18+(114 if keeps else 22)
         im = Image.new("RGB",(176,h),"#090e1b")
         d = ImageDraw.Draw(im)
         def box(x,y,w,t,c): d.rectangle((x,y,x+w-1,y+t-1),fill=c)
@@ -135,13 +137,13 @@ for idx,screen in enumerate((root/"screens.txt").read_text().splitlines()):
                 box(x,base+17-hp,18,1,gold)
         for r in range(rows if editable else 0):
             for col in range(9):
-                slot(8+18*col,18+18*r,screen=="KitLayoutMenu" and r in (3,5))
+                slot(8+18*col,18+18*r,screen.startswith("KitLayout") and r in (3,5))
         base=18*rows
-        box(7,base+18,162,11,light)
+        if keeps: box(7,base+18,162,11,light)
         for i in range(5):
             box(143+5*i,base+19,2,9,dark)
             box(145+5*i,base+19,1,5,dark)
-        for r in range(4):
+        for r in range(4 if keeps else 0):
             for col in range(9):
                 slot(8+18*col,base+31+18*r+(4 if r==3 else 0),r==3)
         buf=io.BytesIO()
@@ -157,6 +159,12 @@ import shapes
 shapes.build(files,providers)
 import banners
 banners.build(files,(root/"screens.txt").read_text().split())
+for lang in ("en_us en_gb en_au en_ca en_nz es_es es_mx fr_fr fr_ca de_de it_it pt_br pt_pt nl_nl "
+             "pl_pl ru_ru sv_se da_dk no_no fi_fi tr_tr ja_jp ko_kr zh_cn zh_tw").split():
+    path=f"assets/minecraft/lang/{lang}.json"
+    words=json.loads(files[path]) if path in files else {}
+    words["container.inventory"]=""
+    files[path]=json.dumps(words).encode()
 files["assets/guild/font/menu.json"]=json.dumps(dict(providers=providers)).encode()
 sounds={}
 for f in sorted((root/"ui").glob("*.ogg")):

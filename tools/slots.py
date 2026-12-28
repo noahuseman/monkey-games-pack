@@ -16,7 +16,7 @@ def build(files,providers):
         b=io.BytesIO(); im.save(b,'PNG'); files['assets/guild/textures/'+path]=b.getvalue()
     for index,(title,dark,mid,glow,pale) in enumerate(THEMES):
         im=Image.new('RGBA',(176,222),(0,0,0,0)); d=ImageDraw.Draw(im)
-        d.rounded_rectangle((0,0,175,221),8,fill=dark,outline=glow,width=2)
+        d.rounded_rectangle((0,0,175,129),8,fill=dark,outline=glow,width=2)
         d.rounded_rectangle((4,4,171,128),6,fill=mid,outline=pale)
         # Marquee.
         d.rectangle((24,3,151,15),fill=dark,outline=glow)
@@ -42,12 +42,6 @@ def build(files,providers):
         for x in range(10,62,8):
             d.rectangle((x,96,x+3,99),fill=glow)
             d.rectangle((175-x-3,96,175-x,99),fill=glow)
-        # The player's own slots along the foot of the cabinet.
-        for row in range(4):
-            y=140+18*row+(4 if row==3 else 0)
-            for col in range(9):
-                x=8+18*col
-                d.rectangle((x-1,y-1,x+16,y+16),fill='#10131f',outline=mid)
         png(f'font/slot_{index}.png',im)
         providers.append(dict(type='bitmap',file=f'guild:font/slot_{index}.png',ascent=13,height=222,
                               chars=[chr(0xF100+index)]))

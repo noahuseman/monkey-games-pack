@@ -128,26 +128,6 @@ def box(d, slot, fill, edge=None, round_=0):
     d.line((x1, y0 + 1, x1, y1), fill=shade(fill, 60))
 
 
-def inventory(im, colour, grain):
-    """The player's own slots, on a slab just big enough to hold them.
-
-    Their positions are fixed by the game.
-    """
-    piece(im, chamfer((2, 126, 173, 219), 4), colour, grain)
-    d = ImageDraw.Draw(im)
-    # The game writes "Inventory" here in dark grey, so give it a pale tag.
-    block(d, (6, 127, 57, 137), "#c6c6c6")
-    for row in range(4):
-        y = 139 + 18 * row + (4 if row == 3 else 0)
-        for col in range(9):
-            x = 8 + 18 * col
-            d.rectangle((x - 1, y - 1, x + 16, y + 16), fill="#8b8b8b")
-            d.line((x - 1, y - 1, x + 15, y - 1), fill="#373737")
-            d.line((x - 1, y - 1, x - 1, y + 15), fill="#373737")
-            d.line((x, y + 16, x + 16, y + 16), fill="#ffffff")
-            d.line((x + 16, y, x + 16, y + 16), fill="#ffffff")
-
-
 # ------------------------------------------------------------ section one
 
 def info():
@@ -162,7 +142,6 @@ def info():
             shape = poly((162, y + 10), (150, y - 2), (84, y - 2), (84, y + 20), (150, y + 20))
         piece(im, shape, "#a8804c", "planks", seed=i)
         box(ImageDraw.Draw(im), slot, "#7a5a34")
-    inventory(im, "#7a5530", "planks")
     return im, {4: 2, 11: 15, 13: 20, 15: 33, 22: 38}
 
 
@@ -183,7 +162,6 @@ def settings():
         box(ImageDraw.Draw(im), slot, "#8b8b8b")
     piece(im, chamfer((74, 100, 101, 127), 6), "#a02c24", "wool")
     box(ImageDraw.Draw(im), 49, "#8b8b8b")
-    inventory(im, "#6e6e6e", "stone")
     return im, {11: 20, 15: 24, 22: 49}
 
 
@@ -197,7 +175,6 @@ def social():
         d.rectangle((64, y, 111, y + 1), fill="#0f2b26")
     for slot in (22, 31, 40):
         box(d, slot, "#8b8b8b")
-    inventory(im, "#27604f", "wool")
     return im, {11: 22, 15: 31, 22: 40}
 
 
@@ -221,7 +198,6 @@ def gameplay():
         block(d, (x, 126, x + 7, 133), "#b98cff" if i % 2 else "#ffcf64")
     piece(im, chamfer((74, 100, 101, 127), 6), "#a02c24", "wool")
     box(ImageDraw.Draw(im), 49, "#8b8b8b")
-    inventory(im, "#33274a", "stone")
     return im, {10: 19, 12: 21, 14: 23, 16: 25, 20: 29, 24: 33, 22: 49}
 
 
@@ -239,7 +215,6 @@ def worlds():
         island(x, y, top, grain, slot)
         piece(im, chamfer((x - 16, y - 32, x + 15, y - 17), 4), "#eef4fa", "flat")
         box(ImageDraw.Draw(im), slot, "#8b8b8b")
-    inventory(im, "#86603f", "stone")
     return im, {11: 20, 15: 24}
 
 
@@ -284,7 +259,6 @@ def trail(offset):
         x, y = at(slot)
         piece(im, rect((x - 5, y - 4, x + 20, min(y + 19, 137))), "#a8804c", "planks", seed=slot)
         box(ImageDraw.Draw(im), slot, "#7a5a34")
-    inventory(im, "#6b4a2a", "planks")
     return im
 
 

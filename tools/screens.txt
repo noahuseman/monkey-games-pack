@@ -80,3 +80,4 @@ Events
 Recap
 Shacks
 PurchaseMenu
+KitLayoutPlain
