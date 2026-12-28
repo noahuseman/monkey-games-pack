@@ -353,7 +353,7 @@ def treasure_map():
     piece(im, poly(*edge), "#d9c38e", "stone")
     title(im, "#4a3520")
     d = ImageDraw.Draw(im)
-    spots = (10, 12, 14, 16, 25, 23, 21, 19)
+    spots = (10, 11, 12, 14, 15, 16, 25, 24, 23, 21, 20, 19)
     for a, b in zip(spots, spots[1:]):
         (x0, y0), (x1, y1) = mid(a), mid(b)
         for k in range(1, 6):
