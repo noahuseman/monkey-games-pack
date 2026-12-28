@@ -1,91 +1,93 @@
 """Our own armor trim templates, one for each set in the crates.
 
-A carved tablet like the game's smithing templates, with a frame in the set's
-colour and its own emblem. Run this to redraw the icons under static/.
+Built the way the game's smithing templates are: a tilted slab of one stone in
+six tones, with a diamond rune carved across its face. Run this to redraw the
+icons under static/.
 """
 from pathlib import Path
 from PIL import Image
 
 OUT = Path(__file__).resolve().parent / "static/assets/guild/textures/item/trim"
 
-# The tablet. o outline, h lit edge, f face, s shaded edge, k corner stud,
-# e lip of the carving, everything inside it is the emblem's ground.
-TABLET = [
-    "................",
-    "....oooooooo....",
-    "...ohhhhhhhho...",
-    "..ohkffffffkso..",
-    "..ohfeeeeeefso..",
-    "..ohe......eso..",
-    "..ohe......eso..",
-    "..ohe......eso..",
-    "..ohe......eso..",
-    "..ohe......eso..",
-    "..ohe......eso..",
-    "..ohfeeeeeefso..",
-    "..ohkffffffkso..",
-    "...osssssssso...",
-    "....oooooooo....",
-    "................",
+# The slab, A darkest to F lightest.
+SLAB = [
+    "......EED.......",
+    ".....EEFEED.....",
+    ".....EFEFFEDB...",
+    "....DFFEEEEEDBB.",
+    "....DEEEEEEDDCCA",
+    "...CEDEEFEEEECCA",
+    "...CDDEEDEEECCBA",
+    "..CDEDEDDEEEBBA.",
+    "..CEDDDEDDECBBA.",
+    ".CDCEEDDDEDBBA..",
+    ".CCDDDDEDDCBBA..",
+    ".CDDDDDDDDBBA...",
+    ".ACDDDDCDCBBA...",
+    "..AACDDCCBBA....",
+    "....AACDCBBA....",
+    "......AAAAA.....",
 ]
 
-# Six by six, set into the carving. 1 bright, 2 mid, 3 spark, . ground.
-SETS = {
-    # Briar stitch: a vine stitched back and forth, with its thorns.
-    "grove": ("3f8a48", "aad074", "e8d48a",
-              ["1..11.", ".1211.", "..23..", ".32...", "1121..", ".1..3."]),
-    # Lunar crest: a crescent and a star.
-    "eclipse": ("6a4a9c", "cdb4f0", "fff2b0",
-                [".112..", "112...", "12..3.", "12....", "112...", ".112.."]),
-    # Magma veins: a crack running hot.
-    "ember": ("a8361a", "f0962e", "ffe27a",
-              ["...12.", "..13..", ".1311.", "..3..1", ".13.12", "12..2."]),
-    # Frost peaks: two mountains under snow.
-    "glacier": ("3a6aa8", "6cd0e4", "f4fbff",
-                ["......", "..3...", ".313..", ".1113.", "121131", "222222"]),
-    # Jade thorns: spikes around a heart.
-    "jade": ("0c7a62", "52e0ac", "d8ffe8",
-             ["..11..", "1.11.1", "1.33.1", "12..21", ".1221.", "..22.."]),
+# Each set's stone, the same six steps from shadow to lit face.
+STONE = {
+    "grove": ["1b2416", "2c3a22", "3d4f2c", "4f6537", "668044", "7f9a58"],
+    "eclipse": ["1c1630", "2a2246", "393058", "4a406c", "5e5484", "776d9c"],
+    "ember": ["3a1410", "551d14", "742a18", "8f3a20", "ac4d2a", "c56a40"],
+    "glacier": ["2c4766", "3f6189", "567ca6", "6f98bd", "8bb2d2", "abcce4"],
+    "jade": ["123a30", "1b5242", "246b54", "318568", "449f7e", "63b896"],
+    "eye": ["3a1d4c", "552a6a", "70398a", "8a4ca4", "a465bc", "bd85d0"],
+    "cinder": ["1a1416", "2a2023", "3b2d30", "4d3a3d", "624a4c", "7c6160"],
+    "icebound": ["4a6f78", "668f98", "84adb4", "a0c5ca", "bcdadd", "d8eef0"],
+}
+
+# Diamond rune colours, bright at the top of the slab and deeper below.
+RUNE = ["83f8f8", "4bc9c9", "209ab8"]
+DEEP = ["f4ffff", "209ab8", "077995"]   # for the pale slabs, where cyan washes out
+
+RUNES = {
+    # Briar stitch: a winding vine with a leaf on each side.
+    "grove": ["....#.", "...#..", "##.#..", ".##...", "...#..", "...##.", "..#.##", ".#...."],
+    # Lunar crest: a crescent beside a star.
+    "eclipse": ["..##..", ".##...", "##....", "##..#.", "##.###", "##..#.", ".##...", "..##.."],
+    # Magma veins: a forking crack.
+    "ember": ["....#.", "...#..", "..##..", ".#..#.", "###..#", "..#...", ".#....", "#....."],
+    # Frost peaks.
+    "glacier": ["......", "...#..", "..#.#.", ".##.#.", ".#.#.#", "#..#.#", "#....#", "######"],
+    # Jade thorns: three spikes on a bar.
+    "jade": ["..#...", "..#...", "#.#.#.", "#.#.#.", "#.#.#.", ".###..", "..#...", ".###.."],
     # Amethyst eye.
-    "eye": ("7a2c96", "dc74e8", "fff0c8",
-            ["......", ".1111.", "123321", "123321", ".1111.", "......"]),
-    # Cinder guard: a shield with a coal in it.
-    "cinder": ("8a2228", "e0642c", "ffd070",
-               ["111111", "122221", "123321", "123321", ".1221.", "..11.."]),
+    "eye": ["......", "..##..", ".#..#.", "#.##.#", "#.##.#", ".#..#.", "..##..", "......"],
+    # Cinder guard: a flame.
+    "cinder": ["...#..", "..#...", "..##..", ".###.#", "##.###", "#...##", "##..##", ".####."],
     # Icebound: a snowflake.
-    "icebound": ("1f7f8e", "a4ecf0", "ffffff",
-                 ["1.11.1", ".1331.", "133331", "133331", ".1331.", "1.11.1"]),
+    "icebound": ["..#...", "#.#.#.", ".###..", "##.##.", ".###..", "#.#.#.", "..#...", "......"],
 }
 
 
-def mix(a, b, t):
-    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+def rgba(colour):
+    return tuple(bytes.fromhex(colour)) + (255,)
 
 
 def draw(name):
-    base, bright, spark, emblem = SETS[name]
-    base, bright, spark = (tuple(bytes.fromhex(c)) for c in (base, bright, spark))
-    black, white = (16, 14, 22), (255, 255, 255)
-    stone = mix((96, 92, 104), base, .55)
-    tones = {"o": mix(base, black, .72), "h": mix(stone, white, .38), "f": stone,
-             "s": mix(stone, black, .38), "k": bright, "e": mix(stone, black, .6),
-             "1": bright, "2": base, "3": spark}
-    ground = mix(base, black, .8)
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(TABLET):
+    for y, row in enumerate(SLAB):
         for x, c in enumerate(row):
-            if c == ".":
-                if not (4 < y < 11 and 4 < x < 11):
-                    continue
-                mark = emblem[y - 5][x - 5]
-                colour = ground if mark == "." else tones[mark]
-            else:
-                colour = tones[c]
-            im.putpixel((x, y), colour + (255,))
+            if c != ".":
+                im.putpixel((x, y), rgba(STONE[name]["ABCDEF".index(c)]))
+    colours = DEEP if name == "icebound" else RUNE
+    for r, row in enumerate(RUNES[name]):
+        for c, mark in enumerate(row):
+            if mark == "#":
+                # The rune leans with the slab.
+                tone = 0 if r < 3 else 1 if r < 6 else 2
+                if (r + c) % 4 == 3:
+                    tone = min(2, tone + 1)
+                im.putpixel((6 + c - r // 3, 4 + r), rgba(colours[tone]))
     return im
 
 
 if __name__ == "__main__":
-    for name in SETS:
+    for name in RUNES:
         draw(name).save(OUT / f"{name}.png")
-    print("drew", len(SETS))
+    print("drew", len(RUNES))
