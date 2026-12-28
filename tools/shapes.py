@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 W, H = 176, 222
-TRAIL = [2, 3, 4, 5, 6, 5, 4, 3]
+TRAIL = [2, 4, 6, 4]
 TIERS = 30
 
 
@@ -32,122 +32,214 @@ def canvas():
     return im, ImageDraw.Draw(im)
 
 
-def box(d, slot, fill, edge, round_=3):
+# ------------------------------------------------------------ the pixel kit
+#
+# Everything is built from 2px "pixels", like a low resolution block texture:
+# outlines step instead of curving, faces are speckled or grained, and each
+# piece is bevelled light on the top left and dark on the bottom right.
+
+def rgb(colour):
+    return tuple(bytes.fromhex(colour.lstrip("#")[:6]))
+
+
+def shade(colour, by):
+    return tuple(max(0, min(255, v + by)) for v in rgb(colour)) + (255,)
+
+
+def mask_of(shape):
+    """Draws a shape and snaps it to the 2px grid."""
+    mask = Image.new("L", (W, H), 0)
+    shape(ImageDraw.Draw(mask))
+    return mask.resize((W // 2, H // 2), Image.NEAREST).resize((W, H), Image.NEAREST)
+
+
+def piece(im, shape, colour, grain="stone", seed=3, bevel=True):
+    mask = mask_of(shape)
+    on = mask.load()
+    px = im.load()
+    rng = random.Random(seed)
+    tone = {}
+
+    def inside(x, y):
+        return 0 <= x < W and 0 <= y < H and on[x, y] > 0
+
+    for y in range(H):
+        for x in range(W):
+            if not on[x, y]:
+                continue
+            cell = (x // 2, y // 2)
+            if cell not in tone:
+                if grain == "stone":
+                    tone[cell] = rng.choice([0, 0, 0, 8, -8, -14])
+                elif grain == "wool":
+                    tone[cell] = 7 if (cell[0] + cell[1]) % 2 else -5
+                elif grain == "leaves":
+                    tone[cell] = rng.choice([-30, -14, 0, 0, 16, 28])
+                elif grain == "planks":
+                    board = cell[1] // 5
+                    if cell[1] % 5 == 4 or (cell[0] + board * 11) % 23 == 0:
+                        tone[cell] = -38
+                    else:
+                        tone[cell] = (board % 2) * 10 - 4 + rng.choice([0, 0, -10, 8])
+                else:
+                    tone[cell] = 0
+            # Black rim, then the bevel just inside it.
+            if not all(inside(x + dx, y + dy) for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2))):
+                px[x, y] = (16, 12, 10, 255)
+            elif bevel and not (inside(x - 4, y) and inside(x, y - 4)):
+                px[x, y] = shade(colour, tone[cell] + 48)
+            elif bevel and not (inside(x + 4, y) and inside(x, y + 4)):
+                px[x, y] = shade(colour, tone[cell] - 48)
+            else:
+                px[x, y] = shade(colour, tone[cell])
+
+
+def rect(xy):
+    return lambda d: d.rectangle(xy, fill=255)
+
+
+def poly(*points):
+    return lambda d: d.polygon(list(points), fill=255)
+
+
+def oval(xy):
+    return lambda d: d.ellipse(xy, fill=255)
+
+
+def chamfer(xy, cut=4):
+    x0, y0, x1, y1 = xy
+    return poly((x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1 - cut),
+                (x1 - cut, y1), (x0 + cut, y1), (x0, y1 - cut), (x0, y0 + cut))
+
+
+def block(d, xy, colour, edge="#100c0a"):
+    d.rectangle(xy, fill=colour, outline=edge)
+
+
+def box(d, slot, fill, edge=None, round_=0):
+    """A Minecraft slot: sunk in, dark above and left, light below and right."""
     x, y = at(slot)
-    d.rounded_rectangle((x - 2, y - 2, x + 17, y + 17), round_, fill=fill, outline=edge)
+    x0, y0, x1, y1 = x - 1, y - 1, x + 16, y + 16
+    d.rectangle((x0 - 1, y0 - 1, x1 + 1, y1 + 1), outline=edge or "#100c0a")
+    d.rectangle((x0, y0, x1, y1), fill=fill)
+    d.line((x0, y0, x1 - 1, y0), fill=shade(fill, -45))
+    d.line((x0, y0, x0, y1 - 1), fill=shade(fill, -45))
+    d.line((x0 + 1, y1, x1, y1), fill=shade(fill, 60))
+    d.line((x1, y0 + 1, x1, y1), fill=shade(fill, 60))
 
 
-def inventory(d, base, fill, edge):
-    """The player's own slots, on a tray just big enough to hold them.
+def inventory(im, colour, grain):
+    """The player's own slots, on a slab just big enough to hold them.
 
-    Their positions are fixed by the game; `base` is unused beyond callers
-    saying roughly where their art stops.
+    Their positions are fixed by the game.
     """
-    d.rounded_rectangle((3, 126, 172, 219), 6, fill=fill, outline=edge, width=2)
+    piece(im, chamfer((2, 126, 173, 219), 4), colour, grain)
+    d = ImageDraw.Draw(im)
     # The game writes "Inventory" here in dark grey, so give it a pale tag.
-    d.rounded_rectangle((6, 127, 58, 137), 3, fill="#e9ddbf", outline=edge)
+    block(d, (6, 127, 57, 137), "#c6c6c6")
     for row in range(4):
         y = 139 + 18 * row + (4 if row == 3 else 0)
         for col in range(9):
             x = 8 + 18 * col
-            d.rectangle((x - 1, y - 1, x + 16, y + 16), fill="#00000055", outline=edge)
-
-
-def plank(d, xy, fill="#a9743f", edge="#4a2c14"):
-    x0, y0, x1, y1 = xy
-    d.rectangle(xy, fill=fill, outline=edge, width=2)
-    for y in range(y0 + 6, y1 - 2, 7):
-        d.line((x0 + 3, y, x1 - 3, y), fill="#8c5c2f")
-
-
-def arrow_board(d, x0, x1, y, left):
-    tip = x0 if left else x1
-    body = (x0 + 12, x1) if left else (x0, x1 - 12)
-    poly = [(tip, y + 10), (body[0] if left else body[1], y - 2), (body[1] if left else body[0], y - 2),
-            (body[1] if left else body[0], y + 22), (body[0] if left else body[1], y + 22)]
-    d.polygon(poly, fill="#b98245", outline="#4a2c14")
-    d.line((body[0] + 3, y + 3, body[1] - 3, y + 3), fill="#d9a866")
+            d.rectangle((x - 1, y - 1, x + 16, y + 16), fill="#8b8b8b")
+            d.line((x - 1, y - 1, x + 15, y - 1), fill="#373737")
+            d.line((x - 1, y - 1, x - 1, y + 15), fill="#373737")
+            d.line((x, y + 16, x + 16, y + 16), fill="#ffffff")
+            d.line((x + 16, y, x + 16, y + 16), fill="#ffffff")
 
 
 # ------------------------------------------------------------ section one
 
 def info():
-    im, d = canvas()
-    plank(d, (82, 8, 94, 134), "#7d5030")
-    d.ellipse((60, 126, 116, 140), fill="#3f7d3a", outline="#22491f")
+    im, _ = canvas()
+    piece(im, rect((82, 6, 93, 134)), "#6b4a2a", "planks")
+    piece(im, chamfer((56, 118, 119, 133), 6), "#5b8f3a", "leaves")
     for i, slot in enumerate([2, 15, 20, 33, 38]):
-        left = i % 2 == 0
-        x, y = at(slot)
-        arrow_board(d, *((12, 92) if left else (84, 164)), y - 2, left)
-        box(d, slot, "#5a3a1f", "#e8c48a")
-    inventory(d, 138, "#3a2a1c", "#8c5c2f")
+        y = at(slot)[1] - 2
+        if i % 2 == 0:
+            shape = poly((14, y + 10), (26, y - 2), (91, y - 2), (91, y + 20), (26, y + 20))
+        else:
+            shape = poly((162, y + 10), (150, y - 2), (84, y - 2), (84, y + 20), (150, y + 20))
+        piece(im, shape, "#a8804c", "planks", seed=i)
+        box(ImageDraw.Draw(im), slot, "#7a5a34")
+    inventory(im, "#7a5530", "planks")
     return im, {4: 2, 11: 15, 13: 20, 15: 33, 22: 38}
 
 
 def settings():
-    im, d = canvas()
-    d.polygon([(18, 6), (158, 6), (172, 30), (172, 124), (150, 136), (26, 136), (4, 124), (4, 30)],
-              fill="#59636f", outline="#1f252c")
-    for x, y in [(14, 30), (161, 30), (14, 118), (161, 118), (86, 12)]:
-        d.ellipse((x, y, x + 4, y + 4), fill="#c3ccd6", outline="#1f252c")
-    for slot, lamp in [(20, "#57e5bc"), (24, "#ffd264")]:
+    im, _ = canvas()
+    piece(im, chamfer((4, 4, 171, 139), 14), "#7d7d7d", "stone")
+    d = ImageDraw.Draw(im)
+    for x, y in [(12, 16), (160, 16), (12, 122), (160, 122), (86, 10)]:
+        block(d, (x, y, x + 3, y + 3), "#d8d8d8")
+    for slot, lamp in [(20, "#4be04b"), (24, "#ffd83d")]:
         x, y = mid(slot)
-        d.rounded_rectangle((x - 22, y - 34, x + 21, y + 40), 6, fill="#3a424c", outline="#c3ccd6")
-        d.ellipse((x - 4, y - 28, x + 3, y - 21), fill=lamp, outline="#1f252c")
-        d.rectangle((x - 3, y + 8, x + 2, y + 32), fill="#1f252c")
-        d.line((x - 10, y + 32, x + 9, y + 32), fill="#c3ccd6", width=3)
-        box(d, slot, "#222931", lamp)
-    d.ellipse((76, 116, 100, 140), fill="#3a424c", outline="#c3ccd6")
-    box(d, 49, "#222931", "#ff8463", 8)
-    inventory(d, 140, "#2b323b", "#59636f")
+        piece(im, rect((x - 22, y - 34, x + 21, y + 40)), "#5a5a5a", "stone", seed=slot)
+        d = ImageDraw.Draw(im)
+        block(d, (x - 4, y - 28, x + 3, y - 21), lamp)
+        # A lever: the wooden handle out of its cobble foot.
+        block(d, (x - 3, y + 8, x + 2, y + 30), "#8a6436")
+        piece(im, rect((x - 10, y + 28, x + 9, y + 37)), "#9a9a9a", "stone")
+        box(ImageDraw.Draw(im), slot, "#8b8b8b")
+    piece(im, chamfer((74, 100, 101, 127), 6), "#a02c24", "wool")
+    box(ImageDraw.Draw(im), 49, "#8b8b8b")
+    inventory(im, "#6e6e6e", "stone")
     return im, {11: 20, 15: 24, 22: 49}
 
 
 def social():
-    im, d = canvas()
-    d.rectangle((112, 0, 118, 30), fill="#22262e", outline="#0c0e12")
-    d.ellipse((111, 0, 119, 7), fill="#ff8463", outline="#0c0e12")
-    d.rounded_rectangle((52, 14, 124, 138), 16, fill="#2f6f62", outline="#0f2b26", width=2)
+    im, _ = canvas()
+    piece(im, rect((110, 2, 119, 30)), "#4a4a52", "flat")
+    piece(im, rect((108, 0, 121, 9)), "#d03a2e", "flat")
+    piece(im, chamfer((50, 14, 125, 139), 8), "#2f7d68", "wool")
+    d = ImageDraw.Draw(im)
     for y in range(22, 36, 4):
-        d.line((66, y, 110, y), fill="#0f2b26", width=2)
+        d.rectangle((64, y, 111, y + 1), fill="#0f2b26")
     for slot in (22, 31, 40):
-        box(d, slot, "#10302a", "#9ff0da", 5)
-    inventory(d, 140, "#18382f", "#2f6f62")
+        box(d, slot, "#8b8b8b")
+    inventory(im, "#27604f", "wool")
     return im, {11: 22, 15: 31, 22: 40}
 
 
 def gameplay():
-    im, d = canvas()
-    d.polygon([(2, 20), (14, 6), (162, 6), (174, 20), (168, 136), (8, 136)], fill="#2d2438", outline="#c39bff")
+    im, _ = canvas()
+    piece(im, poly((2, 18), (16, 4), (160, 4), (173, 18), (167, 139), (8, 139)), "#3b2e52", "stone")
+    d = ImageDraw.Draw(im)
+    lamps = ["#e8453a", "#ffb02e", "#6fd13c", "#6fd13c", "#6fd13c"]
     for slot in (19, 21, 23, 25, 29, 33):
         x, y = mid(slot)
-        d.rectangle((x - 2, 14, x + 1, y - 12), fill="#0f0b16")
-        for k in range(5):
-            d.rectangle((x + 5, 16 + 6 * k, x + 9, 19 + 6 * k),
-                        fill=["#ff8463", "#ffcf64", "#9be36b", "#9be36b", "#9be36b"][k]) if slot < 27 else None
-        d.rounded_rectangle((x - 11, y - 12, x + 10, y + 12), 4, fill="#4a3b5c", outline="#0f0b16")
-        box(d, slot, "#1b1524", "#c39bff")
-    for x in range(20, 160, 14):
-        d.ellipse((x, 126, x + 7, 133), fill="#c39bff" if x % 28 else "#ffcf64", outline="#0f0b16")
-    box(d, 49, "#1b1524", "#ff8463", 8)
-    inventory(d, 140, "#221a2c", "#4a3b5c")
+        d.rectangle((x - 2, 14, x + 1, y - 12), fill="#100c0a")
+        if slot < 27:
+            for k, colour in enumerate(lamps):
+                block(d, (x + 4, 15 + 6 * k, x + 9, 19 + 6 * k), colour)
+    for slot in (19, 21, 23, 25, 29, 33):
+        x, y = mid(slot)
+        piece(im, rect((x - 12, y - 12, x + 11, y + 11)), "#8d7aa8", "flat")
+        box(ImageDraw.Draw(im), slot, "#8b8b8b")
+    d = ImageDraw.Draw(im)
+    for i, x in enumerate(range(20, 156, 14)):
+        block(d, (x, 126, x + 7, 133), "#b98cff" if i % 2 else "#ffcf64")
+    piece(im, chamfer((74, 100, 101, 127), 6), "#a02c24", "wool")
+    box(ImageDraw.Draw(im), 49, "#8b8b8b")
+    inventory(im, "#33274a", "stone")
     return im, {10: 19, 12: 21, 14: 23, 16: 25, 20: 29, 24: 33, 22: 49}
 
 
 def worlds():
-    im, d = canvas()
+    im, _ = canvas()
 
-    def island(cx, cy, top):
-        d.polygon([(cx - 36, cy + 14), (cx + 36, cy + 14), (cx + 18, cy + 40), (cx + 4, cy + 62),
-                   (cx - 10, cy + 42), (cx - 24, cy + 34)], fill="#7a5233", outline="#3a2414")
-        d.ellipse((cx - 38, cy + 4, cx + 38, cy + 26), fill=top, outline="#23411f")
+    def island(cx, cy, top, grain, seed):
+        piece(im, poly((cx - 36, cy + 16), (cx + 36, cy + 16), (cx + 26, cy + 32), (cx + 12, cy + 36),
+                       (cx + 6, cy + 62), (cx - 8, cy + 42), (cx - 22, cy + 38), (cx - 28, cy + 26)),
+              "#86603f", "stone", seed)
+        piece(im, chamfer((cx - 38, cy + 8, cx + 37, cy + 23), 6), top, grain, seed)
 
-    for slot, top in [(20, "#63b94a"), (24, "#5fc8d9")]:
+    for slot, top, grain in [(20, "#64a83c", "leaves"), (24, "#3f8fd8", "wool")]:
         x, y = mid(slot)
-        island(x, y, top)
-        d.ellipse((x - 14, y - 30, x + 13, y - 14), fill="#eaf6ff", outline="#9cc3de")
-        box(d, slot, "#2d4a24" if slot == 20 else "#1f4a55", "#ffffff", 6)
-    inventory(d, 138, "#24384a", "#5d86a8")
+        island(x, y, top, grain, slot)
+        piece(im, chamfer((x - 16, y - 32, x + 15, y - 17), 4), "#eef4fa", "flat")
+        box(ImageDraw.Draw(im), slot, "#8b8b8b")
+    inventory(im, "#86603f", "stone")
     return im, {11: 20, 15: 24}
 
 
@@ -156,36 +248,43 @@ def worlds():
 def trail(offset):
     """Six rows of the season trail, starting after `offset` tiers."""
     rng = random.Random(7)
-    im, d = canvas()
-    edge = [(20, 2), (156, 2)]
-    edge += [(166 + 4 * math.sin((y + offset * 18) / 11), y) for y in range(8, 134, 6)]
-    edge += [(156, 136), (20, 136)]
-    edge += [(10 + 4 * math.sin((y + offset * 18) / 9), y) for y in range(130, 6, -6)]
-    d.polygon(edge, fill="#2c5e34", outline="#14301a")
-    for _ in range(220):
-        x, y = rng.randrange(16, 158), (rng.randrange(0, TIERS * 18) - offset * 18) % (TIERS * 18)
-        if y < 130:
-            d.ellipse((x, y + 3, x + rng.randrange(3, 7), y + 8), fill=rng.choice(["#37733f", "#24502c", "#4c8a43"]))
+    im, _ = canvas()
+
+    def outline(d):
+        points = [(20, 2), (156, 2)]
+        points += [(166 + 5 * math.sin((y + offset * 18) / 11), y) for y in range(8, 134, 6)]
+        points += [(156, 137), (20, 137)]
+        points += [(10 + 5 * math.sin((y + offset * 18) / 9), y) for y in range(130, 6, -6)]
+        d.polygon(points, fill=255)
+
+    piece(im, outline, "#4c8a34", "leaves", seed=offset % 4 + 1, bevel=False)
+    d = ImageDraw.Draw(im)
+    for _ in range(90):
+        x, y = rng.randrange(18, 154, 2), (rng.randrange(0, TIERS * 18, 2) - offset * 18) % (TIERS * 18)
+        if y < 124:
+            colour = rng.choice(["#e8453a", "#ffd83d", "#ffffff", "#2f6b22", "#2f6b22", "#2f6b22"])
+            block(d, (x, y + 2, x + 3, y + 5), colour, colour)
 
     def stop(t):
-        return 8 + 18 * TRAIL[(t - 1) % 8] + 8, 18 + 18 * (t - 1 - offset) + 8
+        return 8 + 18 * TRAIL[(t - 1) % len(TRAIL)] + 8, 18 + 18 * (t - 1 - offset) + 8
 
-    path = [stop(t) for t in range(max(1, offset), min(TIERS, offset + 7) + 1)]
-    d.line(path, fill="#6e4a26", width=11, joint="curve")
-    d.line(path, fill="#c9a56b", width=7, joint="curve")
+    def path(d):
+        points = [stop(t) for t in range(max(1, offset), min(TIERS, offset + 7) + 1)]
+        d.line(points, fill=255, width=11)
+
+    piece(im, path, "#a98252", "stone", bevel=False)
     for t in range(offset + 1, offset + 7):
         x, y = stop(t)
-        rim = "#ffd264" if t % 5 == 0 else "#e9ddbf"
-        d.ellipse((x - 11, y - 10, x + 10, y + 11), fill="#57432a", outline=rim, width=2)
+        d = ImageDraw.Draw(im)
+        # Every fifth stop sits on gold, the rest on cobble.
+        piece(im, rect((x - 11, y - 10, x + 10, y + 9)), "#e8b62c" if t % 5 == 0 else "#909090",
+              "stone", seed=t, bevel=False)
+        box(ImageDraw.Draw(im), (t - 1 - offset) * 9 + TRAIL[(t - 1) % len(TRAIL)], "#8b8b8b")
     for slot in (8, 53, 0, 18, 36, 45):
         x, y = at(slot)
-        plank(d, (x - 5, y - 4, x + 20, y + 20))
-        box(d, slot, "#4a2c14", "#f2d59b")
-    # Vines over the top and bottom edges, so the trail runs off into them.
-    for x in range(22, 156, 9):
-        d.line((x, 2, x + 3, 9 + x % 7), fill="#4c8a43", width=2)
-        d.line((x + 4, 136, x + 1, 130 - x % 5), fill="#4c8a43", width=2)
-    inventory(d, 138, "#4a3320", "#8c5c2f")
+        piece(im, rect((x - 5, y - 4, x + 20, min(y + 19, 137))), "#a8804c", "planks", seed=slot)
+        box(ImageDraw.Draw(im), slot, "#7a5a34")
+    inventory(im, "#6b4a2a", "planks")
     return im
 
 
