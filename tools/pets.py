@@ -77,7 +77,9 @@ def element(part):
            for n,(w,h) in size.items()}
     return {'from':part['lo'],'to':part['hi'],'faces':faces}
 
-def monkey():
+def monkey(pose=1,blink=False):
+    """Pose 1 is at rest; 0 and 2 swing the tail to either side and breathe."""
+    sway=(-.9,0,.9)[pose]
     p=[]
     p+=pair(4.8,0,5.4,7.2,1.6,10,DEEP)                 # feet
     p+=pair(5.1,0,4.8,6.9,.9,5.6,SKIN)                 # toes
@@ -89,8 +91,12 @@ def monkey():
     p.append(cube(4.4,7.6,3.6,11.6,11.6,4.2,SKIN))     # face
     p+=pair(5,11.4,3.6,7.6,12.6,4.2,SKIN)              # brow, a heart shaped face
     p.append(cube(5.8,7.4,3,10.2,9.6,3.9,SKIN))        # muzzle
-    p+=pair(5.5,9.8,3.2,6.9,11.4,3.7,EYE)
-    p+=pair(6.3,10.7,3,6.8,11.2,3.3,GLINT)
+    if blink:
+        p+=pair(5.5,10.4,3.2,6.9,11.4,3.7,SKIN)         # lids
+        p+=pair(5.5,9.9,3.2,6.9,10.4,3.7,NOSE)
+    else:
+        p+=pair(5.5,9.8,3.2,6.9,11.4,3.7,EYE)
+        p+=pair(6.3,10.7,3,6.8,11.2,3.3,GLINT)
     p+=pair(7.1,8.9,2.8,7.6,9.3,3.1,NOSE)
     p.append(cube(6.9,7.9,2.8,9.1,8.3,3.1,NOSE))       # mouth
     p+=pair(1.4,9,7,3.6,12.6,8.6,FUR)                  # ears
@@ -98,10 +104,10 @@ def monkey():
     p.append(cube(7,14,6,9,14.8,8,FUR))                # tuft
     p.append(cube(7.5,14.8,6.4,8.5,15.6,7.2,DEEP))
     p.append(cube(7.3,2,10.8,8.7,3.4,13.4,DEEP))       # tail, curled up
-    p.append(cube(7.3,3,12.4,8.7,8.4,13.8,DEEP))
-    p.append(cube(7.3,7.6,13,8.7,9,15.4,DEEP))
-    p.append(cube(7.3,6,14.4,8.7,8,15.8,DEEP))
-    p.append(cube(7.3,6,13.6,8.7,7,14.6,FUR))
+    p.append(cube(7.3+sway*.5,3,12.4,8.7+sway*.5,8.4,13.8,DEEP))
+    p.append(cube(7.3+sway,7.6,13,8.7+sway,9,15.4,DEEP))
+    p.append(cube(7.3+sway,6,14.4,8.7+sway,8,15.8,DEEP))
+    p.append(cube(7.3+sway,6,13.6,8.7+sway,7,14.6,FUR))
     return p
 
 def cap():
@@ -185,6 +191,8 @@ def build(files):
         else:
             png('item/monkey_'+coat,im)
         export('pet/monkey_'+coat,monkey(),'guild:item/monkey_'+coat,shown(.82,lift=-.5))
+        for frame,pose,blink in (('0',0,False),('2',2,False),('blink',1,True)):
+            export(f'pet/monkey_{coat}_{frame}',monkey(pose,blink),'guild:item/monkey_'+coat,shown(.82,lift=-.5))
     png('item/monkey_gear',sheet(COATS['brown']))
     for name,make in EXTRAS.items():
         export('pet/extra_'+name,make(),'guild:item/monkey_gear',shown(.82,lift=-2))

@@ -185,9 +185,19 @@ for f in sorted((root/"ui").glob("*.ogg")):
 files["assets/guild/sounds.json"]=json.dumps(sounds).encode()
 # Hand-finished art the scripts above do not draw. Copied last, so a rebuild
 # cannot quietly drop or flatten it.
+import re
 static=root/"static"
 for f in sorted(static.rglob("*")):
     if f.is_file(): files[f.relative_to(static).as_posix()]=f.read_bytes()
+# Effect and trail icons and the trim templates are drawn flat; give them depth.
+import solid
+for name in [n for n in files if re.match(r"assets/guild/models/item/(effect|trail|trim)/",n)]:
+    data=json.loads(files[name])
+    if data.get("parent")!="minecraft:item/generated": continue
+    texture=data["textures"]["layer0"]
+    art=Image.open(io.BytesIO(files["assets/guild/textures/"+texture.split(":")[1]+".png"])).convert("RGBA")
+    art=art.crop((0,0,art.width,art.width))
+    files[name]=json.dumps(solid.model(texture,solid.puffed(art),art.width,solid.ICON_GUI),separators=(",",":")).encode()
 # Light theme: the same panels and banners with their lightness turned over,
 # so hues survive. Made last, from the finished art. The plugin picks the
 # light glyph for players who chose it: panels 0xEA00, banners 0xED00.
