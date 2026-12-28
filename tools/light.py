@@ -10,6 +10,7 @@ from PIL import Image
 # Code point of a light glyph = its dark one plus this.
 PANEL_SHIFT = 0xEA00 - 0xE110
 BANNER_SHIFT = 0xED00 - 0xE400
+SHAPE_SHIFT = 0x200
 
 
 def flip(png):
@@ -32,7 +33,8 @@ def flip(png):
 
 def build(files):
     for font, prefix, shift in (("menu", "guild:font/panel_", PANEL_SHIFT),
-                                ("banner", "guild:font/banner_", BANNER_SHIFT)):
+                                ("banner", "guild:font/banner_", BANNER_SHIFT),
+                                ("menu", "guild:font/shape_", SHAPE_SHIFT)):
         path = f"assets/guild/font/{font}.json"
         data = json.loads(files[path])
         extra = []

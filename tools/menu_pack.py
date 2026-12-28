@@ -153,6 +153,8 @@ import pets
 pets.build(files)
 import slots
 slots.build(files,providers)
+import shapes
+shapes.build(files,providers)
 import banners
 banners.build(files,(root/"screens.txt").read_text().split())
 files["assets/guild/font/menu.json"]=json.dumps(dict(providers=providers)).encode()
