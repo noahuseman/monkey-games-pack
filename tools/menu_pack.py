@@ -8,6 +8,11 @@ archive = root.parent / "monkeygames-pack.zip"
 with zipfile.ZipFile(archive) as z:
     files = {n:z.read(n) for n in z.namelist() if not n.startswith("assets/guild/")}
 
+# Old-style overrides of vanilla items. Modern clients ignore the overrides and
+# read the rest, which names textures that do not exist, so the real icon is lost.
+for n in ("chest", "lily_pad"):
+    files.pop(f"assets/minecraft/models/item/{n}.json", None)
+
 # Title origin (8,6), bitmap baseline y=13. Slots begin at x=8,y=18.
 providers = [{"type":"space","advances":{"\ue100":-8,"\ue101":-169,"\ue102":222,**{chr(0xF000+bit):1<<bit for bit in range(9)},**{chr(0xF010+bit):-(1<<bit) for bit in range(9)}}}]
 themes = [

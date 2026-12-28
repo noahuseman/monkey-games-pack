@@ -341,6 +341,11 @@ def build(files, providers):
             entries.append(entry)
         layout.append(f"{name} {code:x} " + " ".join(entries))
         code += 1
+    import frames
+    for name, draw in frames.FRAMES:
+        glyph(name, draw(), code, True)
+        layout.append(f"{name} {code:x}")
+        code += 1
     layout.append(f"Crack {plates['crack'][0]:x} 0:0:{plates['crack'][0]:x}:{plates['crack'][1]}")
     blank = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     out = io.BytesIO()
