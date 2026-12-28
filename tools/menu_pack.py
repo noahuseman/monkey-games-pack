@@ -60,6 +60,31 @@ for f in sorted((root/"ui").glob("*.ogg")):
     files["assets/guild/sounds/ui/"+f.name]=f.read_bytes()
     sounds["ui."+f.stem]=dict(sounds=["guild:ui/"+f.stem])
 files["assets/guild/sounds.json"]=json.dumps(sounds).encode()
+# Pixel-art wardrobe chests with distinct lid badges.
+for name,base,edge,badge in [
+    ("hats","#994521","#ffbf43",["10101","11111","11111"]),
+    ("wins","#6d35ac","#df8bff",["00100","11111","01110","01010"]),
+    ("trims","#156b76","#52ffda",["11011","01110","01110","01010"])]:
+    im=Image.new("RGBA",(16,16))
+    d=ImageDraw.Draw(im)
+    box(0,3,16,12,"#111226")
+    box(1,2,14,1,"#111226")
+    box(1,4,14,10,base)
+    box(2,3,12,1,edge)
+    box(1,4,1,10,edge)
+    box(14,4,1,10,edge)
+    box(1,8,14,1,"#171729")
+    box(2,13,12,1,edge)
+    box(4,4,8,7,"#242038")
+    for y,line in enumerate(badge):
+        for x,c in enumerate(line):
+            if c=="1": box(5+x,5+y,1,1,edge)
+    box(7,10,2,2,"#fff6c2")
+    b=io.BytesIO()
+    im.save(b,"PNG")
+    files[f"assets/guild/textures/item/{name}.png"]=b.getvalue()
+    files[f"assets/guild/models/item/{name}.json"]=json.dumps(dict(parent="minecraft:item/generated",textures=dict(layer0="guild:item/"+name))).encode()
+    files[f"assets/guild/items/{name}.json"]=json.dumps(dict(model=dict(type="minecraft:model",model="guild:item/"+name))).encode()
 temp=archive.with_suffix(".new")
 with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items():
