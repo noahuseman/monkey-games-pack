@@ -166,6 +166,11 @@ files["assets/guild/sounds.json"]=json.dumps(sounds).encode()
 static=root/"static"
 for f in sorted(static.rglob("*")):
     if f.is_file(): files[f.relative_to(static).as_posix()]=f.read_bytes()
+# Light theme: the same panels and banners with their lightness turned over,
+# so hues survive. Made last, from the finished art. The plugin picks the
+# light glyph for players who chose it: panels 0xEA00, banners 0xED00.
+import light
+light.build(files)
 temp=archive.with_suffix(".new")
 with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items():
