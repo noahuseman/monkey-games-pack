@@ -12,10 +12,17 @@ TITLES = {"BuildBattleMenu": "BUILD BATTLE", "SgMenu": "SURVIVAL GAMES", "Spleef
           "Global": "RACE RECORDS", "StatsMenu": "YOUR STATS", "InfoMenu": "MENU",
           "QueueMenu": "MATCHMAKING", "DuelSetupMenu": "DUEL", "LengthMenu": "SERIES LENGTH",
           "EditorHubMenu": "EDITORS", "KitSelectMenu": "KIT EDITOR", "KitAdminMenu": "KIT ADMIN",
-          "KitEditMenu": "EDIT KIT", "KitRulesMenu": "KIT RULES", "PriceListMenu": "CATCH LIST"}
+          "KitEditMenu": "EDIT KIT", "KitRulesMenu": "KIT RULES", "PriceListMenu": "CATCH LIST",
+          "Club": "MONKEY CLUB", "Bets": "SPECTATOR BETS", "Weekly": "KIT OF THE WEEK",
+          "Roulette": "MINIGAME ROULETTE", "Ghosts": "GHOST DUELS", "Clans": "CLAN WARS",
+          "Pets": "PET MONKEY", "Events": "SPAWN EVENTS", "Recap": "WEEKLY RECAP"}
 
 # (words in the screen name, sky top, sky bottom, accent, emblem)
 THEMES = [
+    (("Club", "SeasonPass", "Pets", "Emotes", "Peddler", "Events", "Shacks", "Recap", "Titles", "Clans"),
+     "2f2408", "8a6a12", "ffe25a", "banana"),
+    (("FightReport", "Nemesis", "Bounties", "Ghosts", "Weekly", "Roulette", "Bets"),
+     "2a0f2e", "7a2450", "ff9ac4", "sword"),
     (("Fish", "Shop", "Quest", "Upgrade", "Price", "Confirm"), "0d3352", "1d7a8c", "7ef0d8", "fish"),
     (("Wardrobe", "Cosmetics"), "2b1650", "7a3790", "ffd264", "gem"),
     (("Sg", "Spleef", "Pillars", "Build", "Plot", "Vote", "Minigame"), "143a2a", "2f8150", "c8f270", "block"),
@@ -25,6 +32,7 @@ THEMES = [
     ((), "17233f", "34508a", "8fd0ff", "crown")]
 
 EMBLEMS = {
+    "banana": ["........##", ".......##.", "......###.", ".....#o#..", "#..##o##..", "##ooo##...", ".######...", "..####...."],
     "fish": ["..........", "...####..#", "..######.#", ".#o#######", ".#########", "..######.#", "...####..#", ".........."],
     "gem": ["..######..", ".#oo#####.", "##o#######", "##########", ".########.", "..######..", "...####...", "....##...."],
     "block": ["..######..", ".#oooooo#.", "##########", "##..##..##", "##########", "##..##..##", "##########", ".########."],
