@@ -57,3 +57,7 @@ UpgradeMenu
 VoteMenu
 Wardrobe
 WorldsMenu
+BoardMenu
+EditorHubMenu
+KitSelectMenu
+CosmeticsMenu
