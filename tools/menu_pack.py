@@ -149,6 +149,8 @@ for idx,screen in enumerate((root/"screens.txt").read_text().splitlines()):
         name=f"font/panel_{idx}_{rows}.png"
         files["assets/guild/textures/"+name]=buf.getvalue()
         providers.append(dict(type="bitmap",file="guild:"+name,ascent=13,height=h,chars=[chr(0xe110+idx*6+rows-1)]))
+import slots
+slots.build(files,providers)
 import banners
 banners.build(files,(root/"screens.txt").read_text().split())
 files["assets/guild/font/menu.json"]=json.dumps(dict(providers=providers)).encode()
