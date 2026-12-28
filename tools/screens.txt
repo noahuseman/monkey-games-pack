@@ -79,3 +79,4 @@ Peddler
 Events
 Recap
 Shacks
+PurchaseMenu

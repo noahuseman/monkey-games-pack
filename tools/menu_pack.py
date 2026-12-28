@@ -161,6 +161,11 @@ for f in sorted((root/"ui").glob("*.ogg")):
     files["assets/guild/sounds/ui/"+f.name]=f.read_bytes()
     sounds["ui."+f.stem]=dict(sounds=["guild:ui/"+f.stem])
 files["assets/guild/sounds.json"]=json.dumps(sounds).encode()
+# Hand-finished art the scripts above do not draw. Copied last, so a rebuild
+# cannot quietly drop or flatten it.
+static=root/"static"
+for f in sorted(static.rglob("*")):
+    if f.is_file(): files[f.relative_to(static).as_posix()]=f.read_bytes()
 temp=archive.with_suffix(".new")
 with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items():
