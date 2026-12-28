@@ -14,7 +14,16 @@ themes = [
     ("174143","57e5bc","ffd275"), ("482536","ff8463","ffcf73"),
     ("163858","62dafe","baffda"), ("372659","c39bff","ffcf64"),
     ("302f46","ffd264","78e1cd")]
-for idx,colors in enumerate(themes):
+import random, wardrobe
+wardrobe.build(files)
+for idx,screen in enumerate((root/"screens.txt").read_text().splitlines()):
+    rng=random.Random(screen)
+    colors=themes[2 if any(t in screen for t in ["Fish","Sell","Cooler","Shop","Quest","Upgrade","Price"]) else
+                  4 if "Leaderboard" in screen or "Stats" in screen else
+                  1 if any(t in screen for t in ["Kit","Duel","Queue","Draft"]) else
+                  3 if "Party" in screen or "Wardrobe" in screen else 0]
+    editable=screen in {"SellMenu","CoolerMenu","KitLayoutMenu","DrillLayoutMenu","KitContentsMenu"}
+
     dark,light,gold = ["#"+v for v in colors]
     for rows in range(1,7):
         h = rows*18+114
@@ -38,9 +47,29 @@ for idx,colors in enumerate(themes):
             box(x,y,16,16,dark if focused else "#263349")
             box(x+1,y+1,14,14,"#182335" if not focused else "#202c3b")
             box(x+2,y+15,12,1,light if focused else "#35465c")
-        for r in range(rows):
+        # A continuous landscape behind the controls, with a unique skyline per screen.
+        base=18*rows
+        for y in range(16,base+18):
+            factor=(y-16)/(base+2)
+            rgb=tuple(int(v*(.42+.57*factor)) for v in bytes.fromhex(colors[0]))
+            box(4,y,168,1,rgb)
+        for _ in range(rows*6):
+            box(rng.randrange(6,170),rng.randrange(17,base+12),1,1,rng.choice([light,dark,gold]))
+        mx=rng.randrange(22,154)
+        for i,w in enumerate([6,10,12,14,14,14,14,12,10,6]):
+            box(mx-w//2,base-3+i,w,1,gold if i<6 else light)
+        for layer in range(2):
+            y=base+6+5*layer
+            for x in range(4,172,2):
+                y=min(base+15,max(base-3+layer*7,y+rng.choice([-2,-1,0,1,2])))
+                box(x,y,2,base+18-y,["#1a2336","#0b1422"][layer])
+        if "Leaderboard" in screen:
+            for x,hp in [(57,8),(79,15),(101,5)]:
+                box(x,base+17-hp,18,hp,dark)
+                box(x,base+17-hp,18,1,gold)
+        for r in range(rows if editable else 0):
             for col in range(9):
-                slot(8+18*col,18+18*r,idx==4 and r in (3,5))
+                slot(8+18*col,18+18*r,screen=="KitLayoutMenu" and r in (3,5))
         base=18*rows
         box(7,base+18,162,11,light)
         for i in range(5):
@@ -60,31 +89,6 @@ for f in sorted((root/"ui").glob("*.ogg")):
     files["assets/guild/sounds/ui/"+f.name]=f.read_bytes()
     sounds["ui."+f.stem]=dict(sounds=["guild:ui/"+f.stem])
 files["assets/guild/sounds.json"]=json.dumps(sounds).encode()
-# Pixel-art wardrobe chests with distinct lid badges.
-for name,base,edge,badge in [
-    ("hats","#994521","#ffbf43",["10101","11111","11111"]),
-    ("wins","#6d35ac","#df8bff",["00100","11111","01110","01010"]),
-    ("trims","#156b76","#52ffda",["11011","01110","01110","01010"])]:
-    im=Image.new("RGBA",(16,16))
-    d=ImageDraw.Draw(im)
-    box(0,3,16,12,"#111226")
-    box(1,2,14,1,"#111226")
-    box(1,4,14,10,base)
-    box(2,3,12,1,edge)
-    box(1,4,1,10,edge)
-    box(14,4,1,10,edge)
-    box(1,8,14,1,"#171729")
-    box(2,13,12,1,edge)
-    box(4,4,8,7,"#242038")
-    for y,line in enumerate(badge):
-        for x,c in enumerate(line):
-            if c=="1": box(5+x,5+y,1,1,edge)
-    box(7,10,2,2,"#fff6c2")
-    b=io.BytesIO()
-    im.save(b,"PNG")
-    files[f"assets/guild/textures/item/{name}.png"]=b.getvalue()
-    files[f"assets/guild/models/item/{name}.json"]=json.dumps(dict(parent="minecraft:item/generated",textures=dict(layer0="guild:item/"+name))).encode()
-    files[f"assets/guild/items/{name}.json"]=json.dumps(dict(model=dict(type="minecraft:model",model="guild:item/"+name))).encode()
 temp=archive.with_suffix(".new")
 with zipfile.ZipFile(temp,"w",zipfile.ZIP_DEFLATED) as z:
     for n,b in files.items():
