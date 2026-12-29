@@ -203,6 +203,8 @@ for name in [n for n in files if re.match(r"assets/guild/models/item/(effect|tra
 # light glyph for players who chose it: panels 0xEA00, banners 0xED00.
 import light
 light.build(files)
+import takeover_items
+takeover_items.build(files)
 # Newer games want the range spelled out this way as well.
 meta=json.loads(files["pack.mcmeta"].decode("utf-8-sig"))
 meta["pack"].update(min_format=15,max_format=99,supported_formats=[15,99])
