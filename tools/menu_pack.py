@@ -204,7 +204,9 @@ for name in [n for n in files if re.match(r"assets/guild/models/item/(effect|tra
 import light
 light.build(files)
 import takeover_items
+import verity_block
 takeover_items.build(files)
+verity_block.build(files)
 # Newer games want the range spelled out this way as well.
 meta=json.loads(files["pack.mcmeta"].decode("utf-8-sig"))
 meta["pack"].update(min_format=15,max_format=99,supported_formats=[15,99])
