@@ -96,6 +96,105 @@ DISK = ({
     "..oooooooooooo..",
 ])
 
+GUN = {"o": "101116", "d": "2b2e36", "m": "454a56", "l": "6a7180", "h": "949cab",
+       "w": "6e4a2a", "W": "4a3019", "b": "c9a227", "B": "8a6c12",
+       "p": "f4f1e8", "P": "cbc6b4", "r": "c23a30"}
+
+PISTOL = (GUN, [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".oooooooooooooo.",
+    ".ohhhhhhhhhhhhlo",
+    ".olllllllllllldo",
+    ".oddddddddddddo.",
+    "..ommmooooooooo.",
+    "..omdo.od.o.....",
+    "..owwo..o.o.....",
+    ".owwWo.ooo......",
+    ".owWWo..........",
+    ".owWWo..........",
+    ".ooooo..........",
+    "................",
+])
+
+RIFLE = (GUN, [
+    "................",
+    "................",
+    "............oo..",
+    "...........ohlo.",
+    "..........ohldo.",
+    ".........ohldo..",
+    "........ohldo...",
+    ".....ooohldo....",
+    "....ohhhldoo....",
+    "...ohldddomdo...",
+    "..owwoooo.omo...",
+    ".owwwo....ooo...",
+    "owwWWo..........",
+    "owWWo...........",
+    ".ooo............",
+    "................",
+])
+
+PISTOL_MAG = (GUN, [
+    "................",
+    "................",
+    "................",
+    ".....oooooo.....",
+    ".....obbbBo.....",
+    ".....oooooo.....",
+    ".....ohmmdo.....",
+    ".....ohmmdo.....",
+    "......ohmmdo....",
+    "......ohmmdo....",
+    "......ohmmdo....",
+    "......oooooo....",
+    "......olllllo...",
+    "......ooooooo...",
+    "................",
+    "................",
+])
+
+RIFLE_MAG = (GUN, [
+    "................",
+    "...oooooo.......",
+    "...obbbBo.......",
+    "...oooooo.......",
+    "...ohmmdo.......",
+    "...ohmmdo.......",
+    "...ohmmdo.......",
+    "....ohmmdo......",
+    "....ohmmdo......",
+    ".....ohmmdo.....",
+    "......ohmmdo....",
+    ".......ohmmdo...",
+    "........ohmmdo..",
+    ".........ooooo..",
+    "................",
+    "................",
+])
+
+BANDAGE = (GUN, [
+    "................",
+    "................",
+    ".....oooooo.....",
+    "...ooppppppoo...",
+    "..opppPPPPpppo..",
+    "..opPPooooPPpo..",
+    ".oppPorrrrorppo.",
+    ".oppPorpprorppo.",
+    ".oppPorpprorppo.",
+    "..opPPooooPPpo..",
+    "..opppPPPPpppPo.",
+    "...ooppppppooPo.",
+    ".....oooooo.oPPo",
+    ".............oo.",
+    "................",
+    "................",
+])
+
 LETTERS = {"A": [".kk.", "k..k", "kkkk", "k..k", "k..k"],
            "B": ["kkk.", "k..k", "kkk.", "k..k", "kkk."]}
 
@@ -123,7 +222,9 @@ def disk(letter, accent):
 
 def items():
     return {"phone": draw(PHONE), "cash": draw(CASH), "project": draw(PROJECT),
-            "disk_alpha": disk("A", "3c78dc"), "disk_beta": disk("B", "dc6e32")}
+            "disk_alpha": disk("A", "3c78dc"), "disk_beta": disk("B", "dc6e32"),
+            "pistol": draw(PISTOL), "rifle": draw(RIFLE), "pistol_mag": draw(PISTOL_MAG),
+            "rifle_mag": draw(RIFLE_MAG), "bandage": draw(BANDAGE)}
 
 
 def build(files):
@@ -151,7 +252,7 @@ if __name__ == "__main__":
             z.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), b, compress_type=zipfile.ZIP_DEFLATED)
     os.replace(temp, archive)
     if "PREVIEW" in os.environ:
-        sheet = Image.new("RGBA", (5 * 128, 128), (139, 139, 139, 255))
+        sheet = Image.new("RGBA", (len(items()) * 128, 128), (139, 139, 139, 255))
         for i, img in enumerate(items().values()):
             sheet.alpha_composite(img.resize((128, 128), Image.NEAREST), (i * 128, 0))
         sheet.save(os.environ["PREVIEW"])
